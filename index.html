@@ -337,6 +337,12 @@
     @media (max-width: 520px) { #privacyPage .privacy-shell { padding: 16px 12px 42px; } #privacyPage .privacy-paper { border-radius: 19px; padding: 22px 18px; } #privacyPage h2 { font-size: 23px; } #privacyPage p, #privacyPage li { font-size: 13px; line-height: 1.75; } }
 </style>
 
+<style>
+#triviaOptionsList:has(button) + #triviaPrivacyNotice { display:block !important; }
+#mwNoticeDialog { width:min(calc(100% - 32px),380px); max-height:85dvh; margin:auto; padding:24px; border:1px solid #c5a059; border-radius:24px; background:#fffdf8; color:#520d1a; box-shadow:0 20px 60px #33060f44; text-align:center; }
+#mwNoticeDialog::backdrop { background:#22030999; backdrop-filter:blur(3px); }
+#mwNoticeDialog p { white-space:pre-wrap; overflow-wrap:anywhere; font-size:14px; line-height:1.6; margin:12px 0 20px; }
+</style>
 </head>
 <body class="bg-[#faf7f2] text-stone-900 max-w-md mx-auto font-sans antialiased shadow-2xl relative min-h-screen flex flex-col page-container">
     
@@ -646,8 +652,8 @@
                 <button type="button" onclick="selectSuggestedItem('Carbonara')" class="px-2.5 py-0.5 bg-[#fdfbf7] hover:bg-[#f5ebd9]/60 border border-[#d4af37]/40 rounded-full font-medium text-stone-700 flex items-center gap-1 shadow-2xs transition cursor-pointer text-[10px]">
                     <span class="text-gold-600">🍝</span> Carbonara
                 </button>
-                <button class="pill-btn" onclick="selectDish('Fiorentina')">
-                    <span class="icon">🥩</span> Fiorentina
+                <button type="button" onclick="selectSuggestedItem('Fiorentina')" class="px-2.5 py-0.5 bg-[#fdfbf7] hover:bg-[#f5ebd9]/60 border border-[#d4af37]/40 rounded-full font-medium text-stone-700 flex items-center gap-1 shadow-2xs transition cursor-pointer text-[10px]">
+                    <span class="text-gold-600">🥩</span> Fiorentina
                 </button>
                 <button type="button" onclick="selectSuggestedItem('Risotto ai Funghi Porcini')" class="px-2.5 py-0.5 bg-[#fdfbf7] hover:bg-[#f5ebd9]/60 border border-[#d4af37]/40 rounded-full font-medium text-stone-700 flex items-center gap-1 shadow-2xs transition cursor-pointer text-[10px]">
                     <span class="text-gold-600">🍄</span> Risotto ai Funghi
@@ -726,6 +732,7 @@
                         Il Sommelier sta stappando il quiz di oggi...
                     </p>
                     <div id="triviaOptionsList" class="space-y-2.5"></div>
+                    <p id="triviaPrivacyNotice" class="hidden text-[10px] text-stone-600 leading-relaxed text-center px-1">Partecipando al quiz, il tuo nome abbreviato e il punteggio potranno essere visibili in classifica. <button type="button" onclick="openPrivacyPolicy()" class="underline text-[#520d1a]">Privacy Policy</button></p>
                     <div id="triviaFeedbackBox" class="hidden p-4 rounded-2xl bg-white border border-[#d4af37]/60 space-y-2 text-xs text-stone-800 shadow-sm">
                         <p id="triviaFeedbackTitle" class="font-serif font-bold text-wine-900 text-sm sm:text-base"></p>
                         <p id="triviaExplanationText" class="text-stone-700 font-serif italic text-xs sm:text-sm leading-relaxed"></p>
@@ -864,9 +871,8 @@
 
                   <span class="block mt-3">
                  📍 <strong>Dove lo trovi?</strong>
-                  Scorri fino alla sezione
-                  <strong>“Parla con il Maestro Enologo”</strong>,
-                  in fondo alla pagina principale.
+                  Dopo aver effettuato un abbinamento, scorri fino alla sezione
+                  <strong>“Parla con il Maestro Enologo”</strong>, sotto i risultati.
                   </span>
                   </p>
                  </div>
@@ -1061,7 +1067,7 @@
                     <!-- Area Interattiva con Textarea e Pulsante X di cancellazione -->
                     <div class="space-y-3 relative z-10 pt-1">
                         <div class="relative">
-                            <textarea id="aiSommelierInput" rows="2" placeholder="Scrivi qui il tuo quesito enologico..." class="w-full bg-[#EFECE4] text-[#2C1D1F] placeholder-stone-500 text-xs font-medium p-3.5 pr-9 rounded-xl border border-gold-900/20 focus:border-gold-600 focus:ring-2 focus:ring-gold-500/20 focus:outline-none transition-all resize-none shadow-inner"></textarea>
+                            <textarea id="aiSommelierInput" maxlength="2000" rows="2" placeholder="Scrivi qui il tuo quesito enologico..." class="w-full bg-[#EFECE4] text-[#2C1D1F] placeholder-stone-500 text-xs font-medium p-3.5 pr-9 rounded-xl border border-gold-900/20 focus:border-gold-600 focus:ring-2 focus:ring-gold-500/20 focus:outline-none transition-all resize-none shadow-inner"></textarea>
                             <!-- Pulsante X per cancellare il testo -->
                             <button type="button" onclick="document.getElementById('aiSommelierInput').value = ''" class="absolute top-3 right-3 text-stone-400 hover:text-[#2C1D1F] transition-colors p-1 cursor-pointer" title="Cancella testo">
                                 <i data-lucide="x" class="w-4 h-4"></i>
@@ -1083,7 +1089,7 @@
 
                         <!-- Bottone Invio Tradizionale -->
                         <button type="button" onclick="askAiSommelier()" id="btnAskAi" class="w-full py-3.5 px-5 bg-gradient-to-r from-gold-500 via-gold-400 to-gold-600 hover:from-gold-400 hover:to-gold-500 text-stone-950 font-serif font-bold rounded-xl text-sm italic tracking-widest transition-all shadow-xl hover:shadow-gold-glow flex items-center justify-center gap-2 active:scale-95 cursor-pointer">
-                            <span>CHIEDI AL SOMMELIER</span>
+                            <span>CHIEDI AL MAESTRO ENOLOGO</span>
                         </button>
                     </div>
 
@@ -1164,7 +1170,7 @@
                 provider: 'google',
                 options: { redirectTo: window.location.origin }
             });
-            if (error) alert("Impossibile completare l'accesso con Google.");
+            if (error) showMatchWineNotice("Impossibile completare l'accesso con Google.");
         }
 
         // Soglie identiche alla funzione SQL record_trivia_answer.
@@ -1272,7 +1278,7 @@
                 window.location.assign(data.url);
             } catch (err) {
                 console.error('Errore portale abbonamento:', err);
-                alert('Impossibile aprire la gestione abbonamento: ' + err.message);
+                showMatchWineNotice('Impossibile aprire la gestione abbonamento: ' + err.message);
             }
         }
 
@@ -1285,7 +1291,7 @@ async function executeLogout() {
 
 function requestAccountDeletion() {
     if (!currentUser) {
-        alert("Devi effettuare l'accesso.");
+        showMatchWineNotice("Devi effettuare l'accesso.");
         return;
     }
 
@@ -1303,50 +1309,45 @@ function closeDeleteAccountModal() {
 }
 
 
+let accountDeletionPending = false;
 async function confirmAccountDeletion() {
+    if (accountDeletionPending || !currentUser) return;
+    accountDeletionPending = true;
     closeDeleteAccountModal();
-
     try {
-        const { data, error } =
-            await supabaseClient.functions.invoke(
-                "delete-account",
-                { body: {} }
-            );
-
+        const { data, error } = await supabaseClient.functions.invoke("delete-account", { body: {} });
         if (error) {
             console.error("Errore eliminazione account:", error);
-
-            alert(
-                "Impossibile verificare la richiesta. " +
-                "Riprova più tardi."
-            );
+            showMatchWineNotice("Cancellazione non confermata. Contatta info@matchwine.it per assistenza.");
             return;
         }
-
         if (data?.test_mode === true) {
-            alert(
-                "TEST RIUSCITO!\n\n" +
-                "Il tuo account è stato riconosciuto correttamente.\n\n" +
-                "Nessun dato è stato eliminato."
-            );
+            showMatchWineNotice("Modalità test: nessun dato è stato eliminato.");
             return;
         }
-
-        alert(
-            "La cancellazione dell'account non è ancora disponibile."
-        );
-
+        if (data?.success === true && data?.deleted === true) {
+            try {
+                const { error: signOutError } = await supabaseClient.auth.signOut({ scope: 'local' });
+                if (signOutError) throw signOutError;
+            } catch (signOutError) {
+                console.warn("Pulizia sessione locale:", signOutError);
+                try { localStorage.removeItem('sb-' + new URL(SUPABASE_URL).hostname.split('.')[0] + '-auth-token'); } catch (_) {}
+            }
+            currentUser = null;
+            closeProfileModal();
+            const dialog = document.getElementById('mwNoticeDialog');
+            dialog.addEventListener('close', () => window.location.reload(), { once: true });
+            showMatchWineNotice("Il tuo account MatchWine è stato eliminato correttamente.");
+            return;
+        }
+        showMatchWineNotice("Cancellazione non confermata. Contatta info@matchwine.it per assistenza.");
     } catch (error) {
-        console.error("Errore:", error);
-
-        alert(
-            "Si è verificato un errore. Riprova più tardi."
-        );
+        console.error("Errore eliminazione account:", error);
+        showMatchWineNotice("Cancellazione non confermata. Contatta info@matchwine.it per assistenza.");
+    } finally {
+        accountDeletionPending = false;
     }
 }
-
-
-
 
         async function saveToFavorites(dishName, wineName, btnElement) {
             if (!currentUser) {
@@ -1458,6 +1459,7 @@ async function confirmAccountDeletion() {
         }
 
         supabaseClient.auth.onAuthStateChange(async (event, session) => {
+            if (mwChatOwner && mwChatOwner !== session?.user?.id) { clearMwChat(); mwChatOwner = null; }
             if (session && session.user) {
                 currentUser = session.user;
                 updateAuthUI(session.user);
@@ -2372,7 +2374,7 @@ if (welcomeDescEl) {
             document.getElementById('welcomeState').classList.remove('hidden');
             const quickTry = document.getElementById('quickTrySection');
             if (quickTry) quickTry.classList.remove('hidden');
-            alert(result.message || "Troppe richieste in pochi secondi.");
+            showMatchWineNotice(result.message || "Troppe richieste in pochi secondi.");
             return;
         }
 
@@ -2495,7 +2497,7 @@ if (welcomeDescEl) {
         if (welcomeState) welcomeState.classList.remove('hidden');
         if (quickTry) quickTry.classList.remove('hidden');
         
-        alert('Errore di comunicazione con il server. Riprova tra poco.');
+        showMatchWineNotice('Errore di comunicazione con il server. Riprova tra poco.');
     }
 }
 
@@ -3129,11 +3131,22 @@ if (welcomeDescEl) {
             return val.charAt(0).toUpperCase() + val.slice(1);
         }
 
+        var mwChatHistory = [], mwChatOwner = null, mwChatDeadline = 0, mwChatBusy = false, mwChatTimer;
+        function clearMwChat() {
+            mwChatHistory = []; mwChatDeadline = 0; clearTimeout(mwChatTimer);
+            const box = document.getElementById('aiSommelierResponseBox');
+            const reply = document.getElementById('aiSommelierReplyText');
+            if (box) box.classList.add('hidden');
+            if (reply) reply.textContent = '';
+        }
         async function askAiSommelier() {
+    if (mwChatBusy) return;
     const messageInput = document.getElementById('aiSommelierInput');
     if (!messageInput) return;
     const message = messageInput.value.trim();
     if (!message) return;
+    if (message.length > 2000) { showMatchWineNotice("Il messaggio supera i 2000 caratteri."); return; }
+    mwChatBusy = true;
 
     const btn = document.getElementById('btnAskAi');
     const responseBox = document.getElementById('aiSommelierResponseBox');
@@ -3181,7 +3194,13 @@ if (welcomeDescEl) {
         }
 
         const token = session.access_token;
-
+        const owner = session.user.id;
+        if (mwChatOwner !== owner || Date.now() >= mwChatDeadline) {
+            clearMwChat(); mwChatOwner = owner;
+            if (responseBox) responseBox.classList.remove('hidden');
+            if (replyText) replyText.textContent = "L'enologo sta analizzando la vostra richiesta...";
+        }
+        const started = Date.now();
         const response = await fetch(config.chatWebhookUrl, {
             method: 'POST',
             headers: { 
@@ -3191,6 +3210,7 @@ if (welcomeDescEl) {
             },
             body: JSON.stringify({
                 message: message,
+                history: mwChatHistory,
                 lang: currentLang,
                 context_dish: currentDish,
                 search_mode: searchMode,
@@ -3226,23 +3246,35 @@ if (welcomeDescEl) {
             return;
         }
 
-        if (response.status === 429) {
-            if (replyText) replyText.innerText = result.reply || "Troppe richieste in pochi secondi.";
+        if (!response.ok || result?.success !== true || typeof result.reply !== 'string') {
+            if (replyText) replyText.textContent = result?.error || result?.message || "Il servizio non ha risposto correttamente. Riprova.";
             return;
         }
-
-        const rawReply = result.reply || result.message || "Ecco il parere ufficiale dell'enologo.";
-        
-        if (replyText) {
-            const formattedHtml = rawReply
-                .replace(/\*\*(.*?)\*\*/g, '<strong class="font-semibold text-[#2C1D1F]">$1</strong>');
-            
-            replyText.innerHTML = formattedHtml;
+        if (currentUser?.id !== owner || mwChatOwner !== owner) return;
+        if (result.new_session || !mwChatDeadline || Date.now() >= mwChatDeadline) {
+            mwChatHistory = [];
+            mwChatDeadline = started + 600000;
+            clearTimeout(mwChatTimer);
+            mwChatTimer = setTimeout(clearMwChat, Math.max(0, mwChatDeadline - Date.now()));
         }
+        mwChatHistory.push({question: message, answer: result.reply.slice(0,2000)});
+        mwChatHistory = mwChatHistory.slice(-6);
+        if (replyText) {
+            replyText.replaceChildren();
+            result.reply.split(/(\*\*[^*]+\*\*)/g).forEach(part => {
+                if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
+                    const strong = document.createElement('strong');
+                    strong.className = 'font-semibold text-[#2C1D1F]';
+                    strong.textContent = part.slice(2,-2); replyText.append(strong);
+                } else replyText.append(document.createTextNode(part));
+            });
+        }
+        if (messageInput.value.trim() === message) messageInput.value = '';
 
     } catch (err) {
         if (replyText) replyText.innerText = "Si è verificato un errore di connessione.";
     } finally {
+        mwChatBusy = false;
         if (btn) {
             btn.disabled = false;
             btn.style.opacity = '1';
@@ -3468,7 +3500,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             const validPlans = ['credits_10', 'credits_25', 'credits_100', 'premium'];
             if (!validPlans.includes(planType)) {
-                alert("Piano non valido.");
+                showMatchWineNotice("Piano non valido.");
                 return;
             }
 
@@ -3494,7 +3526,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             } catch (err) {
                 console.error("Dettaglio errore:", err);
-                alert("Errore Stripe: " + err.message);
+                showMatchWineNotice("Errore Stripe: " + err.message);
             }
         }
 
@@ -3579,44 +3611,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (window.lucide) lucide.createIcons();
         });
     </script>
-<!-- Code injected by live-server -->
 <script>
-	// <![CDATA[  <-- For SVG support
-	if ('WebSocket' in window) {
-		(function () {
-			function refreshCSS() {
-				var sheets = [].slice.call(document.getElementsByTagName("link"));
-				var head = document.getElementsByTagName("head")[0];
-				for (var i = 0; i < sheets.length; ++i) {
-					var elem = sheets[i];
-					var parent = elem.parentElement || head;
-					parent.removeChild(elem);
-					var rel = elem.rel;
-					if (elem.href && typeof rel != "string" || rel.length == 0 || rel.toLowerCase() == "stylesheet") {
-						var url = elem.href.replace(/(&|\?)_cacheOverride=\d+/, '');
-						elem.href = url + (url.indexOf('?') >= 0 ? '&' : '?') + '_cacheOverride=' + (new Date().valueOf());
-					}
-					parent.appendChild(elem);
-				}
-			}
-			var protocol = window.location.protocol === 'http:' ? 'ws://' : 'wss://';
-			var address = protocol + window.location.host + window.location.pathname + '/ws';
-			var socket = new WebSocket(address);
-			socket.onmessage = function (msg) {
-				if (msg.data == 'reload') window.location.reload();
-				else if (msg.data == 'refreshcss') refreshCSS();
-			};
-			if (sessionStorage && !sessionStorage.getItem('IsThisFirstTime_Log_From_LiveServer')) {
-				console.log('Live reload enabled.');
-				sessionStorage.setItem('IsThisFirstTime_Log_From_LiveServer', true);
-			}
-		})();
-	}
-	else {
-		console.error('Upgrade your browser. This Browser is NOT supported WebSocket for Live-Reloading.');
-	}
-	// ]]>
-
         // MatchWine: social sharing local-only. No API, credits or server calls.
         function attachSocialShareButtons(container) {
             // Ogni pagina ha una sola proposta visibile: un pulsante su quella card.
@@ -3938,7 +3933,7 @@ document.addEventListener('DOMContentLoaded', () => {
             <h3>2.3 Quiz e classifiche</h3>
             <p>Per le funzionalità di apprendimento e intrattenimento enologico possono essere trattati risposte ai quiz, punteggi, identificativo dell'utente, nome visualizzato, livello e badge. Le classifiche possono rendere visibili agli altri utenti il nome visualizzato e il relativo punteggio. Il nome può essere ricavato dal profilo mostrando il nome e l'iniziale del cognome; in assenza di un nome utilizzabile può essere mostrata la dicitura «Sommelier Anonimo».</p>
             <h3>2.4 Dati inseriti nelle funzionalità AI</h3>
-            <p>Quando l'utente utilizza gli abbinamenti enogastronomici e la sessione Enologo AI possono essere trattati domande, richieste, descrizioni di piatti e alimenti, informazioni sui vini, preferenze e informazioni contestuali necessarie alla generazione delle risposte. I contenuti necessari vengono trasmessi a OpenAI tramite API. Il flusso applicativo della sessione Enologo non trasmette esplicitamente a OpenAI nome, email o identificativo Supabase dell'utente. La cronologia non viene archiviata nel database MatchWine secondo il funzionamento applicativo implementato. Restano applicabili le modalità di conservazione di OpenAI. Si invita a non inserire dati sanitari o altre informazioni particolari non necessarie.</p>
+            <p>Quando l'utente utilizza gli abbinamenti enogastronomici e la sessione Enologo AI possono essere trattati domande, richieste, descrizioni di piatti e alimenti, informazioni sui vini, preferenze e informazioni contestuali necessarie alla generazione delle risposte. I contenuti necessari vengono trasmessi a OpenAI tramite API. Il flusso applicativo della sessione Enologo non trasmette esplicitamente a OpenAI nome, email o identificativo Supabase dell'utente. Gli ultimi scambi sono mantenuti temporaneamente nella memoria della pagina e ritrasmessi a OpenAI per consentire risposte contestuali. La memoria viene eliminata alla scadenza della finestra locale di dieci minuti, al cambio di account o alla chiusura o ricarica della pagina. La cronologia non viene archiviata nel database MatchWine. Restano applicabili le modalità di conservazione di OpenAI. Si invita a non inserire dati sanitari o altre informazioni particolari non necessarie.</p>
             <h3>2.5 Immagini delle etichette</h3>
             <p>Quando viene utilizzata la funzionalità di riconoscimento delle etichette, l'immagine può essere trasmessa a un servizio AI per l'elaborazione. Il flusso applicativo verificato non prevede l'archiviazione dell'immagine nel database MatchWine e non trasmette esplicitamente a OpenAI nome, email o identificativo dell'account.</p>
             <h3>2.6 Dati tecnici e di sicurezza</h3>
@@ -4065,5 +4060,18 @@ window.addEventListener('keydown', function(event) {
 });
 </script>
 
+<dialog id="mwNoticeDialog" aria-labelledby="mwNoticeTitle" aria-describedby="mwNoticeMessage">
+<img src="images/Logo_MatchWine.png" alt="MatchWine" style="height:38px;width:auto;margin:0 auto 12px;object-fit:contain">
+<h2 id="mwNoticeTitle" class="font-serif font-bold text-2xl">Avviso</h2>
+<p id="mwNoticeMessage"></p>
+<form method="dialog"><button type="submit" class="wine-primary-btn text-white rounded-xl px-6 py-3 w-full font-serif font-bold">OK</button></form>
+</dialog>
+<script>
+function showMatchWineNotice(message) {
+ const dialog = document.getElementById('mwNoticeDialog');
+ document.getElementById('mwNoticeMessage').textContent = String(message);
+ if (!dialog.open) dialog.showModal();
+}
+</script>
 </body>
 </html>
