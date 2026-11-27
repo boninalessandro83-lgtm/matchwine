@@ -500,7 +500,7 @@
                     
                     <!-- Questo pulsante apre la card dei 4 piani -->
                     <button onclick="openPlansModal()" class="w-full wine-card-bg text-gold-300 py-3 px-4 rounded-xl text-xs font-serif font-bold shadow-sm transition hover:opacity-95 border border-gold-400/40 cursor-pointer">
-                        SCEGLI UN PIANO O RICARICA CREDITI
+                        RICARICA CREDITI
                     </button>
                 </div>
                 
@@ -517,11 +517,12 @@
 
                 <div>
                     <p class="text-[10px] uppercase font-bold tracking-widest text-[#a37f37]">SBLOCCA IL SOMMELIER</p>
-                    <h3 class="font-serif font-bold text-xl text-wine-900">Scegli il tuo piano</h3>
+                    <h3 class="font-serif font-bold text-xl text-wine-900">Scegli la tua ricarica</h3>
                 </div>
 
                 <div class="space-y-2.5">
-                    <div class="bg-white p-4 rounded-2xl border border-gold-400 shadow-xs space-y-2 relative overflow-hidden">
+                    <!-- Offerta Premium conservata, temporaneamente non disponibile -->
+                    <div id="premiumOffer" hidden style="display:none !important" class="bg-white p-4 rounded-2xl border border-gold-400 shadow-xs space-y-2 relative overflow-hidden">
                         <div class="absolute top-0 right-0 bg-[#d4af37] text-white text-[8px] font-bold px-2.5 py-0.5 rounded-bl-xl uppercase tracking-wider">
                             Illimitato
                         </div>
@@ -540,8 +541,18 @@
                             ✦ Il Sommelier Consiglia
                         </div>
                         <div class="pt-0.5">
-                            <p class="font-serif font-bold text-wine-900 text-base">100 Crediti</p>
+                            <p class="font-serif font-bold text-wine-900 text-base">300 Crediti</p>
                             <p class="text-[10px] text-stone-500">Massima convenienza</p>
+                        </div>
+                        <button onclick="buyPlan('credits_300')" class="bg-[#520d1a] hover:bg-[#33060f] text-gold-300 font-serif font-bold text-base px-4 py-2.5 rounded-xl transition-all shadow-xs cursor-pointer">
+                            10,00 €
+                        </button>
+                    </div>
+
+                    <div class="bg-white p-3.5 rounded-xl border border-stone-200 hover:border-[#d4af37]/60 transition-all flex items-center justify-between">
+                        <div >
+                            <p class="font-serif font-bold text-wine-900 text-base">100 Crediti</p>
+                            <p class="text-[10px] text-stone-500">Per chi ama esplorare</p>
                         </div>
                         <button onclick="buyPlan('credits_100')" class="bg-[#520d1a] hover:bg-[#33060f] text-gold-300 font-serif font-bold text-base px-4 py-2.5 rounded-xl transition-all shadow-xs cursor-pointer">
                             5,00 €
@@ -887,12 +898,27 @@
                   <div class="w-9 h-9 shrink-0 rounded-full bg-[#fdfbf7] border border-[#d4af37]/40 flex items-center justify-center text-base shadow-xs">
                    🎁
                   </div>
-                  <h4 class="font-serif font-bold text-wine-900 text-base leading-tight">Crediti Gratis e Ricarica</h4>
+                  <h4 class="font-serif font-bold text-wine-900 text-base leading-tight">I tuoi crediti, la tua libertà</h4>
                   </div>
         
                   <p class="text-[11px] sm:text-xs text-stone-600 leading-relaxed">
-                   Registrati con Google e ricevi subito <strong>10 crediti gratuiti</strong>. Hai esaurito i crediti? Puoi ricaricare facilmente con <strong>pacchetti flessibili</strong> oppure attivare l'abbonamento <strong>Premium Illimitato</strong>.
+                   Accedi con Google e ricevi subito <strong>10 crediti gratuiti</strong>. Continua a esplorare il mondo del vino scegliendo la ricarica più adatta alle tue esigenze.
                   </p>
+                  <div class="space-y-1.5">
+                    <div class="bg-[#faf5ec] border border-[#dcd0bc]/60 rounded-lg px-3 py-1.5 flex items-center justify-between gap-2 text-xs text-[#520d1a]">
+                      <span><strong>10 crediti</strong></span><strong>1,00 €</strong>
+                    </div>
+                    <div class="bg-[#faf5ec] border border-[#dcd0bc]/60 rounded-lg px-3 py-1.5 flex items-center justify-between gap-2 text-xs text-[#520d1a]">
+                      <span><strong>25 crediti</strong></span><strong>2,00 €</strong>
+                    </div>
+                    <div class="bg-[#faf5ec] border border-[#dcd0bc]/60 rounded-lg px-3 py-1.5 flex items-center justify-between gap-2 text-xs text-[#520d1a]">
+                      <span><strong>100 crediti</strong></span><strong>5,00 €</strong>
+                    </div>
+                    <div class="bg-[#faf5ec] border border-[#dcd0bc]/60 rounded-lg px-3 py-1.5 flex items-center justify-between gap-2 text-xs text-[#520d1a]">
+                      <span><strong>300 crediti</strong> <span class="block text-[10px] italic text-[#a37f37]">✦ Massima convenienza</span></span><strong>10,00 €</strong>
+                    </div>
+                  </div>
+                  <p class="text-[11px] sm:text-xs text-stone-600 leading-relaxed text-center">Nessun abbonamento, nessun rinnovo automatico. Ricarica solo quando vuoi, con pagamenti sicuri tramite Stripe.</p>
                   </div>
                 </div>
 
@@ -3498,7 +3524,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 return;
             }
 
-            const validPlans = ['credits_10', 'credits_25', 'credits_100', 'premium'];
+            const validPlans = ['credits_10', 'credits_25', 'credits_100', 'credits_300'];
             if (!validPlans.includes(planType)) {
                 showMatchWineNotice("Piano non valido.");
                 return;
@@ -3917,7 +3943,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 <p class="privacy-kicker">Trasparenza e protezione dei dati</p>
                 <h1 class="mt-3">Privacy Policy</h1>
                 <p class="privacy-meta mt-3">Informativa ai sensi degli articoli 13 e 14 del Regolamento UE 2016/679 (GDPR)</p>
-                <p class="privacy-meta">Ultimo aggiornamento: 19 novembre 2026</p>
+                <p class="privacy-meta">Ultimo aggiornamento: 27 novembre 2026</p>
             </div>
             <p>La presente informativa descrive le modalità con cui MatchWine raccoglie, utilizza, conserva e protegge i dati personali degli utenti che visitano e utilizzano il sito web, l'applicazione web progressiva (PWA) e i servizi collegati. È resa ai sensi del Regolamento (UE) 2016/679 (GDPR), del D.lgs. 196/2003 e successive modificazioni e della normativa italiana ed europea applicabile.</p>
 
@@ -3929,7 +3955,7 @@ document.addEventListener('DOMContentLoaded', () => {
             <p>Per consentire la registrazione e l'accesso possono essere trattati indirizzo email, nome e cognome ove disponibili, immagine del profilo ove disponibile, identificativo univoco dell'account e informazioni tecniche relative all'autenticazione e alle sessioni.</p>
             <p>MatchWine consente l'autenticazione attraverso Google Login, integrato tramite Supabase. L'integrazione utilizza gli ambiti OAuth <strong>openid</strong> (identificativo univoco dell'account), <strong>userinfo.email</strong> (indirizzo email) e <strong>userinfo.profile</strong> (informazioni del profilo, quali nome e immagine). MatchWine non richiede autorizzazioni per accedere a Gmail, Google Drive, contatti o calendario.</p>
             <h3>2.2 Dati del profilo e di utilizzo</h3>
-            <p>Possono essere trattati identificativo dell'utente, crediti disponibili e utilizzati, piano di utilizzo, stato e scadenza dell'abbonamento, preferiti, abbinamenti salvati, risposte ai quiz, punteggi, livelli, badge e informazioni relative all'utilizzo delle funzionalità.</p>
+            <p>Possono essere trattati identificativo dell'utente, crediti disponibili e utilizzati, piano di utilizzo, eventuale stato e scadenza di abbonamenti già attivi, preferiti, abbinamenti salvati, risposte ai quiz, punteggi, livelli, badge e informazioni relative all'utilizzo delle funzionalità.</p>
             <h3>2.3 Quiz e classifiche</h3>
             <p>Per le funzionalità di apprendimento e intrattenimento enologico possono essere trattati risposte ai quiz, punteggi, identificativo dell'utente, nome visualizzato, livello e badge. Le classifiche possono rendere visibili agli altri utenti il nome visualizzato e il relativo punteggio. Il nome può essere ricavato dal profilo mostrando il nome e l'iniziale del cognome; in assenza di un nome utilizzabile può essere mostrata la dicitura «Sommelier Anonimo».</p>
             <h3>2.4 Dati inseriti nelle funzionalità AI</h3>
@@ -3939,11 +3965,14 @@ document.addEventListener('DOMContentLoaded', () => {
             <h3>2.6 Dati tecnici e di sicurezza</h3>
             <p>Possono essere trattati identificativi delle richieste e delle sessioni, date e orari, contatori di utilizzo, informazioni necessarie alla prevenzione degli abusi e informazioni tecniche trattate dai servizi infrastrutturali.</p>
 
+            <h3>2.7 Dati relativi agli acquisti</h3>
+            <p>Per gli acquisti possono essere trattati identificativo dell'account, prodotto, importo, valuta, identificativi Stripe della sessione di pagamento e della transazione, stato del pagamento, crediti attribuiti, date e informazioni relative a rimborsi e contestazioni. Ove necessario sono trattati anche i dati di fatturazione.</p>
+
             <h2>3. Finalità e basi giuridiche</h2>
             <ul>
                 <li><strong>Registrazione e gestione dell'account:</strong> esecuzione del contratto, art. 6(1)(b) GDPR.</li>
                 <li><strong>Abbinamenti enogastronomici e sessione Enologo AI:</strong> esecuzione del contratto, art. 6(1)(b) GDPR.</li>
-                <li><strong>Gestione crediti e Premium:</strong> esecuzione del contratto, art. 6(1)(b) GDPR.</li>
+                <li><strong>Acquisto e gestione dei crediti ed eventuali abbonamenti già attivi:</strong> esecuzione del contratto, art. 6(1)(b) GDPR.</li>
                 <li><strong>Quiz, punteggi e classifiche:</strong> esecuzione del contratto, art. 6(1)(b) GDPR.</li>
                 <li><strong>Sicurezza e prevenzione degli abusi:</strong> legittimo interesse del titolare, art. 6(1)(f) GDPR, consistente nella protezione, integrità e disponibilità della piattaforma.</li>
                 <li><strong>Adempimenti normativi e amministrativi:</strong> obbligo legale, art. 6(1)(c) GDPR.</li>
@@ -3971,18 +4000,15 @@ document.addEventListener('DOMContentLoaded', () => {
             <p>Fornisce hosting, pubblicazione e distribuzione. Per i dati personali trattati per conto di MatchWine nell'erogazione dei servizi di hosting e infrastruttura, Netlify opera come <strong>responsabile del trattamento</strong>, secondo il proprio Data Processing Agreement. Gli eventuali trattamenti per finalità proprie sono disciplinati dalla relativa documentazione.</p>
             <h3>6.5 Cloudflare</h3>
             <p>Fornisce Cloudflare Web Analytics e, ove applicabile, servizi infrastrutturali e di sicurezza. Il ruolo dipende dal servizio: per i dati trattati secondo le istruzioni di MatchWine opera come responsabile, ove previsto dal relativo accordo; per le informazioni trattate autonomamente per gestione, sicurezza e miglioramento dei propri servizi opera secondo le proprie condizioni e informative.</p>
-            <h3>6.6 Stripe – Managed Payments</h3>
-            <p>MatchWine utilizza Stripe Managed Payments per gli acquisti digitali e gli abbonamenti. Sold through Link, LLC, società affiliata a Stripe, opera come <strong>Merchant of Record</strong> per le transazioni effettuate tramite Managed Payments. I ruoli privacy delle società Stripe dipendono dalle singole attività: responsabile per i trattamenti effettuati per conto di MatchWine e titolare autonomo per le attività per cui determina finalità e mezzi, incluse, secondo i casi, prevenzione frodi, sicurezza, obblighi normativi e gestione dei servizi di pagamento.</p>
+            <h3>6.6 Stripe – Servizi di pagamento</h3>
+            <p>MatchWine utilizza Stripe per elaborare i pagamenti degli acquisti digitali. I ruoli privacy delle società Stripe dipendono dalle singole attività: responsabile per i trattamenti effettuati per conto di MatchWine e titolare autonomo per le attività per cui determina finalità e mezzi, incluse, secondo i casi, prevenzione frodi, sicurezza, obblighi normativi e gestione dei servizi di pagamento.</p>
             <p>I dati personali non vengono venduti a terzi.</p>
 
-            <h2>7. Pagamenti e Stripe Managed Payments</h2>
-            <p>MatchWine utilizza esclusivamente Stripe Managed Payments, servizio fornito da Sold through Link, LLC, che opera come Merchant of Record e venditore ufficiale nei confronti del cliente per le transazioni gestite attraverso il servizio.</p>
-            <p>I prodotti acquistabili sono:</p>
-            <ul><li>Pacchetto da 10 crediti: <strong>1,00 €</strong>.</li><li>Pacchetto da 25 crediti: <strong>2,00 €</strong>.</li><li>Pacchetto da 100 crediti: <strong>5,00 €</strong>.</li><li>Abbonamento Premium mensile: <strong>2,99 €</strong>.</li></ul>
-            <p>Premium prevede il rinnovo automatico secondo le condizioni comunicate al momento dell'acquisto ed è cancellabile secondo le modalità del servizio. I crediti consentono di utilizzare le funzionalità della piattaforma, inclusa la sessione Enologo AI, che non costituisce un prodotto acquistabile separatamente.</p>
-            <p>Sold through Link, LLC gestisce, nell'ambito delle proprie responsabilità di Merchant of Record, il processo di acquisto, l'elaborazione dei pagamenti, gli adempimenti relativi alle imposte indirette applicabili e gli aspetti di assistenza post-vendita previsti dal servizio.</p>
-            <p>Durante l'acquisto possono essere trattati nome, cognome, email, informazioni di fatturazione, informazioni relative al metodo di pagamento, importi, identificativi delle transazioni, prodotti acquistati, informazioni sugli abbonamenti e dati necessari alla prevenzione delle frodi. I dati completi delle carte sono gestiti tramite l'infrastruttura Stripe e non sono conservati direttamente nei database MatchWine.</p>
-            <p>MatchWine riceve le informazioni necessarie a verificare gli acquisti, attribuire i crediti, attivare Premium e gestire le funzionalità acquistate. Per ulteriori informazioni: <a href="https://stripe.com/privacy" target="_blank" rel="noopener noreferrer">Stripe Privacy Policy</a>.</p>
+            <h2>7. Pagamenti tramite Stripe Checkout</h2>
+            <p>Il venditore diretto dei pacchetti di crediti è Alessandro Bonin, titolare di MatchWine. Stripe opera come fornitore dei servizi di pagamento, non come venditore dei crediti. Gli acquisti sono effettuati tramite Stripe Checkout, con pagamento singolo. L'offerta di nuovi abbonamenti Premium è attualmente sospesa.</p>
+            <p>Per eseguire il pagamento, MatchWine trasmette a Stripe l'identificativo dell'account e le informazioni sul pacchetto acquistato. Nella pagina di pagamento Stripe può raccogliere direttamente dati identificativi, recapiti, dati di fatturazione, informazioni sul metodo di pagamento e dati tecnici necessari alla sicurezza e alla prevenzione delle frodi. I dati completi delle carte non transitano nel backend di MatchWine e non sono conservati nei suoi database.</p>
+            <p>MatchWine riceve da Stripe gli identificativi e gli esiti delle transazioni e le informazioni necessarie per verificare il pagamento, attribuire i crediti, gestire rimborsi, contestazioni, assistenza e adempimenti amministrativi e fiscali. Le basi giuridiche sono l'esecuzione del contratto, gli obblighi di legge e, per la prevenzione delle frodi e la difesa dei diritti, il legittimo interesse del titolare. Il conferimento dei dati necessari al pagamento è indispensabile per completare l'acquisto, ma non per utilizzare le funzionalità gratuite.</p>
+            <p>Gli obblighi commerciali e fiscali del venditore restano in capo al titolare di MatchWine. Per i trattamenti svolti autonomamente da Stripe, si rimanda alla <a href="https://stripe.com/it/privacy" target="_blank" rel="noopener noreferrer">informativa privacy di Stripe</a>.</p>
 
             <h2>8. Trasferimento dei dati verso Paesi terzi</h2>
             <p>Alcuni fornitori possono trattare dati personali anche al di fuori dello Spazio Economico Europeo. La localizzazione del database principale in Irlanda non esclude trattamenti in altri Paesi per servizi, supporto, infrastrutture o subfornitori.</p>
@@ -4000,7 +4026,7 @@ document.addEventListener('DOMContentLoaded', () => {
             <h3>9.8 Cloudflare Web Analytics</h3><p>I dati grezzi utilizzati per le statistiche sono conservati per <strong>7 giorni</strong>; successivamente vengono mantenuti in forma aggregata secondo le modalità del servizio. Cloudflare Web Analytics è progettato per funzionare senza cookie di tracciamento, localStorage o tecniche di fingerprinting.</p>
             <h3>9.9 Netlify</h3><p>I log tecnici consultabili attraverso il pannello Netlify sono disponibili per una finestra di consultazione di <strong>24 ore</strong>, secondo la configurazione verificata. Eventuali ulteriori dati tecnici sono trattati secondo le condizioni e i periodi applicabili ai rispettivi servizi.</p>
             <h3>9.10 Google</h3><p>MatchWine conserva i dati ricevuti tramite Google Login per la durata del rapporto e fino alla cancellazione dell'account, fatti salvi gli obblighi di legge. Google tratta autonomamente i dati relativi ai propri account e servizi secondo le proprie condizioni e politiche di conservazione.</p>
-            <h3>9.11 Stripe Managed Payments</h3><p>I dati relativi ad acquisti, pagamenti, abbonamenti e documentazione fiscale sono conservati dai soggetti coinvolti secondo le rispettive responsabilità e per i periodi previsti dalla normativa fiscale, contabile e amministrativa. MatchWine conserva le informazioni necessarie alla gestione dei crediti e all'attivazione delle funzionalità per il tempo necessario al rapporto contrattuale e agli eventuali obblighi di legge.</p>
+            <h3>9.11 Stripe – Pagamenti</h3><p>MatchWine conserva i dati delle transazioni per la gestione degli acquisti, la riconciliazione dei pagamenti, i rimborsi e le contestazioni, per il tempo necessario a tali finalità e alla tutela dei diritti. La documentazione contabile e fiscale soggetta a conservazione obbligatoria è mantenuta per i termini di legge applicabili (di regola dieci anni per la documentazione contabile, ove previsto), anche dopo la cancellazione dell’account. Stripe applica i propri periodi di conservazione ai trattamenti svolti autonomamente.</p>
             <h3>9.12 Cancellazione</h3><p>Al termine dei periodi applicabili i dati vengono cancellati o resi anonimi, ove possibile, fatti salvi obblighi normativi, esigenze di accertamento o difesa di un diritto e periodi tecnici di conservazione delle copie di sicurezza.</p>
 
             <h2>10. Cookie e strumenti di analisi</h2>
@@ -4020,7 +4046,7 @@ document.addEventListener('DOMContentLoaded', () => {
             <h2>13. Cancellazione dell'account</h2>
             <p>L'utente può richiedere la cancellazione dell'account attraverso l'apposita funzionalità disponibile nella piattaforma oppure contattando <a href="mailto:info@matchwine.it">info@matchwine.it</a>.</p>
             <p>La procedura è progettata per eliminare il profilo e i dati applicativi associati, compresi crediti residui, preferiti, risposte Trivia e punteggi, nei limiti consentiti dalla normativa. I dati soggetti a obblighi di conservazione e le copie tecniche di backup ancora presenti nei relativi cicli possono essere mantenuti per il tempo strettamente necessario e non sono utilizzati per finalità incompatibili con la cancellazione richiesta.</p>
-            <p>La cancellazione dell'account non comporta automaticamente la cancellazione dei dati conservati autonomamente dai fornitori per obblighi legali o altre finalità legittime. L'eventuale abbonamento Premium deve essere gestito secondo le procedure di cessazione previste da Stripe Managed Payments, per evitare rinnovi non desiderati.</p>
+            <p>La cancellazione dell'account non comporta automaticamente la cancellazione dei dati conservati autonomamente dai fornitori per obblighi legali o altre finalità legittime. I dati delle transazioni necessari per obblighi di legge o tutela dei diritti possono essere conservati anche dopo la cancellazione, limitandone l’accesso e il collegamento al profilo ove possibile. Gli eventuali abbonamenti Premium già attivi sono gestiti secondo le procedure di cessazione del servizio, per evitare rinnovi non desiderati.</p>
 
             <h2>14. Natura del conferimento dei dati</h2>
             <p>Il conferimento dei dati necessari alla registrazione, all'autenticazione e all'utilizzo delle funzionalità richieste è necessario per erogare i servizi. Il mancato conferimento può impedire la creazione dell'account o l'utilizzo di determinate funzionalità. Il conferimento dei dati per eventuali finalità promozionali è facoltativo e il mancato consenso non pregiudica l'accesso ai servizi principali.</p>
