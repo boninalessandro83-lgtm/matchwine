@@ -177,13 +177,26 @@
         }
     
 
-        /* Homepage: spacing with a true bottom-aligned legal footer. */
-        main:has(#welcomeState:not(.hidden)) #privacySection {
-            margin-top: auto !important;
-            margin-bottom: 0 !important;
-            padding-top: 24px;
-            padding-bottom: 4px;
-        }
+        /* Footer legale: in fondo alla home e dopo i risultati. */
+        #privacySection { width:100%; flex-shrink:0; margin-top:auto !important; padding:12px 12px 12px; text-align:center; }
+        #privacySection .mw-legal-copy { color:#520d1a; font-size:11px; font-weight:500; margin:0 0 2px; }
+        #privacySection .mw-legal-brand { color:#716a65; font-size:11px; line-height:1.45; margin:0 0 5px; }
+        #privacySection .mw-legal-brand strong { color:#520d1a; font-weight:600; }
+        #privacySection .mw-legal-responsible { display:flex; align-items:center; justify-content:center; gap:6px; color:#716a65; font-size:11px; line-height:1.4; margin:0 0 4px; }
+        #privacySection .mw-age-mark { display:inline-flex; align-items:center; justify-content:center; width:24px; height:24px; flex:none; border:1.4px solid #520d1a; border-radius:50%; color:#520d1a; font-size:9px; font-weight:700; }
+        .mw-ai-disclaimer { display:flex; align-items:flex-start; gap:7px; color:#625a54; font-size:11px; line-height:1.5; padding:9px 10px; background:#fffdf8; border:1px solid #e8d9bd; border-radius:10px; }
+        .mw-ai-disclaimer svg { flex:none; width:15px; height:15px; margin-top:1px; color:#a37f37; }
+        #termsPage .mw-terms-prelaunch { padding:12px 14px; border:1px solid #e8d9bd; border-radius:12px; background:#fdfbf7; color:#514640; font-size:13px; line-height:1.6; margin-bottom:18px; }
+        #termsPage .mw-terms-table-wrap { overflow-x:auto; margin:12px 0; }
+        #termsPage table { width:100%; border-collapse:collapse; font-size:13px; }
+        #termsPage th, #termsPage td { text-align:left; padding:9px 10px; border-bottom:1px solid #e8d9bd; }
+        #termsPage th { color:#520d1a; background:#fdfbf7; font-weight:600; }
+        #privacySection .mw-legal-links { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:4px 8px; }
+        #privacySection .mw-legal-links a { color:#8c6d33; font-size:11px; line-height:1.5; text-decoration:underline; text-underline-offset:3px; white-space:nowrap; padding:4px 0; }
+        #privacySection .mw-legal-links a:hover { color:#520d1a; }
+        #privacySection .mw-legal-links a:focus-visible { outline:2px solid #a37f37; outline-offset:3px; border-radius:3px; }
+        #privacySection .mw-legal-separator { color:#a37f37; font-size:11px; }
+        @media(max-width:340px) { #privacySection .mw-legal-links { gap:3px 5px; } #privacySection .mw-legal-links a { font-size:10px; } }
         main:has(#welcomeState:not(.hidden)) #welcomeState {
             margin-top: 0 !important;
         }
@@ -316,25 +329,25 @@
 </style>
 
 <style id="matchwinePrivacyStyles">
-    #privacyPage { position: fixed; inset: 0; z-index: 1000; display: none; overflow-y: auto; background: #faf7f2; color: #33060f; -webkit-overflow-scrolling: touch; }
-    #privacyPage.is-open { display: block; }
-    #privacyPage .privacy-topbar { position: sticky; top: 0; z-index: 5; background: rgba(255,255,255,.96); border-bottom: 1px solid rgba(197,160,89,.35); backdrop-filter: blur(12px); }
-    #privacyPage .privacy-shell { width: min(100%, 920px); margin: 0 auto; padding: 24px 18px 64px; }
-    #privacyPage .privacy-paper { background: rgba(255,255,255,.94); border: 1px solid #e8d9bd; border-radius: 24px; box-shadow: 0 18px 48px rgba(82,13,26,.08); padding: clamp(22px, 5vw, 48px); }
-    #privacyPage .privacy-kicker { color: #a37f37; letter-spacing: .24em; text-transform: uppercase; font-size: 10px; font-weight: 700; }
-    #privacyPage h1 { color: #520d1a; font-family: 'Cormorant Garamond', Georgia, serif; font-size: clamp(34px, 7vw, 48px); line-height: 1.05; font-weight: 700; }
-    #privacyPage h2 { color: #520d1a; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 25px; line-height: 1.2; font-weight: 700; margin: 34px 0 12px; padding-bottom: 8px; border-bottom: 1px solid rgba(212,175,55,.35); }
-    #privacyPage h3 { color: #650f25; font-size: 15px; font-weight: 700; margin: 22px 0 8px; }
-    #privacyPage p, #privacyPage li { color: #514640; font-size: 14px; line-height: 1.8; }
-    #privacyPage p { margin: 9px 0; }
-    #privacyPage ul { margin: 10px 0 16px; padding-left: 22px; list-style: disc; }
-    #privacyPage li { padding: 2px 0; }
-    #privacyPage strong { color: #3b1019; }
-    #privacyPage a { color: #8c6d33; text-decoration: underline; text-underline-offset: 3px; }
-    #privacyPage .privacy-meta { color: #8b7b70; font-size: 12px; }
-    #privacyPage .privacy-back { display: inline-flex; align-items: center; gap: 9px; border: 1px solid rgba(212,175,55,.55); color: #520d1a; background: #fffdf8; border-radius: 14px; padding: 10px 15px; font-size: 12px; font-weight: 600; letter-spacing: .04em; }
-    #privacyPage .privacy-back:hover { background: #fdf6e8; }
-    @media (max-width: 520px) { #privacyPage .privacy-shell { padding: 16px 12px 42px; } #privacyPage .privacy-paper { border-radius: 19px; padding: 22px 18px; } #privacyPage h2 { font-size: 23px; } #privacyPage p, #privacyPage li { font-size: 13px; line-height: 1.75; } }
+    :is(#privacyPage, #cookiePolicyPage, #termsPage) { position: fixed; inset: 0; z-index: 1000; display: none; overflow-y: auto; background: #faf7f2; color: #33060f; -webkit-overflow-scrolling: touch; }
+    :is(#privacyPage, #cookiePolicyPage, #termsPage).is-open { display: block; }
+    :is(#privacyPage, #cookiePolicyPage, #termsPage) .privacy-topbar { position: sticky; top: 0; z-index: 5; background: rgba(255,255,255,.96); border-bottom: 1px solid rgba(197,160,89,.35); backdrop-filter: blur(12px); }
+    :is(#privacyPage, #cookiePolicyPage, #termsPage) .privacy-shell { width: min(100%, 920px); margin: 0 auto; padding: 24px 18px 64px; }
+    :is(#privacyPage, #cookiePolicyPage, #termsPage) .privacy-paper { background: rgba(255,255,255,.94); border: 1px solid #e8d9bd; border-radius: 24px; box-shadow: 0 18px 48px rgba(82,13,26,.08); padding: clamp(22px, 5vw, 48px); }
+    :is(#privacyPage, #cookiePolicyPage, #termsPage) .privacy-kicker { color: #a37f37; letter-spacing: .24em; text-transform: uppercase; font-size: 10px; font-weight: 700; }
+    :is(#privacyPage, #cookiePolicyPage, #termsPage) h1 { color: #520d1a; font-family: 'Cormorant Garamond', Georgia, serif; font-size: clamp(34px, 7vw, 48px); line-height: 1.05; font-weight: 700; }
+    :is(#privacyPage, #cookiePolicyPage, #termsPage) h2 { color: #520d1a; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 25px; line-height: 1.2; font-weight: 700; margin: 34px 0 12px; padding-bottom: 8px; border-bottom: 1px solid rgba(212,175,55,.35); }
+    :is(#privacyPage, #cookiePolicyPage, #termsPage) h3 { color: #650f25; font-size: 15px; font-weight: 700; margin: 22px 0 8px; }
+    :is(#privacyPage, #cookiePolicyPage, #termsPage) p, :is(#privacyPage, #cookiePolicyPage, #termsPage) li { color: #514640; font-size: 14px; line-height: 1.8; }
+    :is(#privacyPage, #cookiePolicyPage, #termsPage) p { margin: 9px 0; }
+    :is(#privacyPage, #cookiePolicyPage, #termsPage) ul { margin: 10px 0 16px; padding-left: 22px; list-style: disc; }
+    :is(#privacyPage, #cookiePolicyPage, #termsPage) li { padding: 2px 0; }
+    :is(#privacyPage, #cookiePolicyPage, #termsPage) strong { color: #3b1019; }
+    :is(#privacyPage, #cookiePolicyPage, #termsPage) a { color: #8c6d33; text-decoration: underline; text-underline-offset: 3px; }
+    :is(#privacyPage, #cookiePolicyPage, #termsPage) .privacy-meta { color: #8b7b70; font-size: 12px; }
+    :is(#privacyPage, #cookiePolicyPage, #termsPage) .privacy-back { display: inline-flex; align-items: center; gap: 9px; border: 1px solid rgba(212,175,55,.55); color: #520d1a; background: #fffdf8; border-radius: 14px; padding: 10px 15px; font-size: 12px; font-weight: 600; letter-spacing: .04em; }
+    :is(#privacyPage, #cookiePolicyPage, #termsPage) .privacy-back:hover { background: #fdf6e8; }
+    @media (max-width: 520px) { :is(#privacyPage, #cookiePolicyPage, #termsPage) .privacy-shell { padding: 16px 12px 42px; } :is(#privacyPage, #cookiePolicyPage, #termsPage) .privacy-paper { border-radius: 19px; padding: 22px 18px; } :is(#privacyPage, #cookiePolicyPage, #termsPage) h2 { font-size: 23px; } :is(#privacyPage, #cookiePolicyPage, #termsPage) p, :is(#privacyPage, #cookiePolicyPage, #termsPage) li { font-size: 13px; line-height: 1.75; } }
 </style>
 
 <style>
@@ -638,7 +651,7 @@
             <button type="button" id="winePhotoSuggestion" class="hidden w-full text-left bg-[#fdfbf7] rounded-2xl border border-[#d4af37]/60 shadow-md px-4 py-3 mt-2" onclick="confirmWinePhotoSuggestion()" aria-label="Conferma il vino riconosciuto">
                 <span class="block text-[10px] uppercase tracking-wider text-[#a37f37] font-bold mb-1">✓ Vino riconosciuto dalla foto</span>
                 <span id="winePhotoSuggestionName" class="block text-sm font-semibold text-[#520d1a] whitespace-normal break-words leading-relaxed"></span>
-                <span class="block text-[11px] text-stone-500 mt-1">Tocca per confermare oppure correggi il nome nella barra</span>
+                <span class="block text-[11px] text-stone-500 mt-1">Il riconoscimento AI può sbagliare: verifica il nome, poi tocca per confermare oppure correggilo nella barra.</span>
             </button>
         </section>
 
@@ -989,12 +1002,7 @@
     }
 </style>
 
-<!-- PRIVACY -->
-<div id="privacySection" class="w-full text-center mb-2" style="margin-top: 20px;">
-    <a href="#privacy" onclick="openPrivacyPolicy(); return false;" class="text-[9px] tracking-[0.2em] text-[#8c6d33] uppercase font-medium hover:underline inline-flex items-center gap-1.5">
-        <span class="w-1 h-1 rounded-full bg-[#8c6d33]"></span> PRIVACY POLICY <span class="w-1 h-1 rounded-full bg-[#8c6d33]"></span>
-    </a>
-</div>
+
 
         <!-- CARICAMENTO -->
         <div id="loadingState" class="hidden flex-1 py-14 flex flex-col items-center justify-center space-y-4 text-center my-auto">
@@ -1021,6 +1029,8 @@
             <div id="readerCard" class="space-y-4 w-full">
                 <div id="readerPageContent" class="space-y-4"></div>
             </div>
+
+            <p id="mwAiResultsNotice" class="mw-ai-disclaimer"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 7.5h.01"/></svg><span>Gli abbinamenti generati con intelligenza artificiale hanno finalità informative e possono contenere inesattezze. Verifica le informazioni prima di effettuare acquisti o prendere decisioni.</span></p>
 
             <!-- PULSANTE NUOVA RICERCA -->
             <nav class="w-full flex items-center justify-center pt-2">
@@ -1081,6 +1091,8 @@
                         </div>
                     </div>
 
+                    <p id="mwAiChatNotice" class="mw-ai-disclaimer"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 7.5h.01"/></svg><span>Il Maestro Enologo è un assistente virtuale AI, non un professionista umano. Le risposte possono contenere inesattezze: verifica le informazioni ricevute.</span></p>
+
                     <!-- Area Interattiva con Textarea e Pulsante X di cancellazione -->
                     <div class="space-y-3 relative z-10 pt-1">
                         <div class="relative">
@@ -1129,6 +1141,22 @@
 
 
 </main>
+
+    <!-- FOOTER LEGALE MATCHWINE -->
+    <footer id="privacySection">
+        <p class="mw-legal-copy">© 2026 MatchWine</p>
+        <p class="mw-legal-brand">Un progetto di <strong>AiB StudioLab</strong></p>
+        <p class="mw-legal-responsible"><span class="mw-age-mark" aria-label="Riservato ai maggiorenni">18+</span><span>Bevi responsabilmente.</span></p>
+        <nav class="mw-legal-links" aria-label="Documenti legali">
+            <a href="#privacy" onclick="openPrivacyPolicy(); return false;">Privacy Policy</a>
+            <span class="mw-legal-separator" aria-hidden="true">·</span>
+            <a href="#cookie-policy" onclick="openCookiePolicy(); return false;">Cookie Policy</a>
+            <span class="mw-legal-separator" aria-hidden="true">·</span>
+            <a href="#terms" onclick="openTermsPage(); return false;">Termini e Condizioni</a>
+        </nav>
+    </footer>
+
+
 
     <!-- TOAST -->
     <div id="premiumToast" class="fixed bottom-6 left-1/2 transform -translate-x-1/2 z-50 w-[90%] max-w-sm bg-[#fdfbf7] text-wine-900 border border-gold-400/60 px-5 py-3.5 rounded-2xl shadow-xl text-xs font-serif italic tracking-wide text-center transition-all duration-300 opacity-0 pointer-events-none">
@@ -2299,13 +2327,11 @@ if (welcomeDescEl) {
 
     if (dropdownEl) dropdownEl.classList.add('hidden');
 
-    // Nasconde separatamente installazione e privacy
+    // Nasconde le sezioni della home; il footer legale rimane accessibile.
     const installSec = document.getElementById('installSectionContainer');
-    const privacySec = document.getElementById('privacySection');
     const aboutSec = document.getElementById('aboutSectionContainer');
     const triviaWidget = document.getElementById('triviaWidgetContainer');
     if (installSec) installSec.classList.add('hidden');
-    if (privacySec) privacySec.classList.add('hidden');
     if (aboutSec) aboutSec.classList.add('hidden');
     if (triviaWidget) triviaWidget.classList.add('hidden');
 
@@ -3919,7 +3945,7 @@ document.addEventListener('DOMContentLoaded', () => {
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "15031c4ddfa0424fad6a741414d00fa6"}'></script><!-- End Cloudflare Web Analytics -->
 
 <!-- PRIVACY POLICY INTEGRATA: sostituisce il precedente collegamento a privacy.html -->
-<section id="privacyPage" aria-label="Privacy Policy MatchWine" aria-hidden="true">
+<section id="privacyPage" aria-label="Privacy Policy MatchWine" aria-hidden="true" role="dialog" aria-modal="true" tabindex="-1">
     <div class="privacy-topbar">
         <div class="mx-auto max-w-5xl px-4 py-3 flex items-center justify-between gap-3">
             <img src="images/Logo_MatchWine.png" alt="MatchWine" class="h-10 w-auto object-contain" onerror="this.style.display='none'">
@@ -3934,147 +3960,431 @@ document.addEventListener('DOMContentLoaded', () => {
                 <p class="privacy-kicker">Trasparenza e protezione dei dati</p>
                 <h1 class="mt-3">Privacy Policy</h1>
                 <p class="privacy-meta mt-3">Informativa ai sensi degli articoli 13 e 14 del Regolamento UE 2016/679 (GDPR)</p>
-                <p class="privacy-meta">Ultimo aggiornamento: 27 novembre 2026</p>
+                <p class="privacy-meta">Ultimo aggiornamento: 2 dicembre 2026</p>
             </div>
-            <p>La presente informativa descrive le modalità con cui MatchWine raccoglie, utilizza, conserva e protegge i dati personali degli utenti che visitano e utilizzano il sito web, l'applicazione web progressiva (PWA) e i servizi collegati. È resa ai sensi del Regolamento (UE) 2016/679 (GDPR), del D.lgs. 196/2003 e successive modificazioni e della normativa italiana ed europea applicabile.</p>
+            <p>La presente informativa spiega come sono trattati i dati personali di chi visita o utilizza MatchWine, anche senza registrazione, attraverso il sito e l'applicazione web progressiva (PWA). Si applicano il Regolamento (UE) 2016/679 («GDPR»), il D.lgs. 196/2003 e successive modificazioni e le altre disposizioni applicabili. L'informativa è distinta dai Termini e Condizioni: la sua consultazione non costituisce consenso generalizzato al trattamento dei dati.</p>
 
             <h2>1. Titolare del trattamento</h2>
-            <p>Il titolare del trattamento è <strong>Alessandro Bonin</strong>, Via XI Febbraio 8, Parabiago (MI), Italia. Per qualsiasi richiesta relativa al trattamento dei dati personali è possibile scrivere a <a href="mailto:info@matchwine.it">info@matchwine.it</a>.</p>
+            <p>Il titolare del trattamento è <strong>Alessandro Bonin</strong>, titolare di MatchWine, progetto di AiB StudioLab (denominazione commerciale), Via XI Febbraio 8, 20015 Parabiago (MI), Italia. Per informazioni sul trattamento dei dati personali e per esercitare i propri diritti: <a href="mailto:info@matchwine.it">info@matchwine.it</a>.</p>
 
-            <h2>2. Tipologie di dati personali trattati</h2>
+            <h2>2. Tipologie di dati personali trattati e loro provenienza</h2>
             <h3>2.1 Dati identificativi e di registrazione</h3>
-            <p>Per consentire la registrazione e l'accesso possono essere trattati indirizzo email, nome e cognome ove disponibili, immagine del profilo ove disponibile, identificativo univoco dell'account e informazioni tecniche relative all'autenticazione e alle sessioni.</p>
-            <p>MatchWine consente l'autenticazione attraverso Google Login, integrato tramite Supabase. L'integrazione utilizza gli ambiti OAuth <strong>openid</strong> (identificativo univoco dell'account), <strong>userinfo.email</strong> (indirizzo email) e <strong>userinfo.profile</strong> (informazioni del profilo, quali nome e immagine). MatchWine non richiede autorizzazioni per accedere a Gmail, Google Drive, contatti o calendario.</p>
+            <p>MatchWine riceve dall'utente e, tramite Google Login integrato con Supabase, dal suo account Google: identificativo dell'account, indirizzo email, nome, cognome e immagine del profilo, ove disponibili, nonché le informazioni necessarie per autenticare l'utente e gestire le sessioni. Gli ambiti OAuth utilizzati riguardano identità, email e profilo (openid, userinfo.email e userinfo.profile). Non viene richiesto l'accesso a Gmail, Drive, contatti o calendario. Supabase assegna un identificativo applicativo all'account MatchWine.</p>
             <h3>2.2 Dati del profilo e di utilizzo</h3>
-            <p>Possono essere trattati identificativo dell'utente, crediti disponibili e utilizzati, piano di utilizzo, eventuale stato e scadenza di abbonamenti già attivi, preferiti, abbinamenti salvati, risposte ai quiz, punteggi, livelli, badge e informazioni relative all'utilizzo delle funzionalità.</p>
+            <p>Sono trattati, in relazione alle funzioni utilizzate, il saldo e i movimenti dei crediti, il piano, lo stato e la scadenza degli eventuali abbonamenti già attivi, i preferiti, gli abbinamenti salvati, i contatori e le informazioni operative associate all'account. Tali dati provengono dall'utente o sono generati dal servizio durante il suo utilizzo.</p>
             <h3>2.3 Quiz e classifiche</h3>
-            <p>Per le funzionalità di apprendimento e intrattenimento enologico possono essere trattati risposte ai quiz, punteggi, identificativo dell'utente, nome visualizzato, livello e badge. Le classifiche possono rendere visibili agli altri utenti il nome visualizzato e il relativo punteggio. Il nome può essere ricavato dal profilo mostrando il nome e l'iniziale del cognome; in assenza di un nome utilizzabile può essere mostrata la dicitura «Sommelier Anonimo».</p>
+            <p>La partecipazione facoltativa al quiz comporta il trattamento delle risposte, dei punteggi, dell'identificativo dell'account e dei dati necessari per calcolare livelli e badge. Le classifiche mensili e annuali possono mostrare agli altri visitatori il nome visualizzato e il punteggio. Il nome è abbreviato, ove possibile, utilizzando il nome e l'iniziale del cognome; in assenza di un nome utilizzabile può comparire «Sommelier Anonimo». Il nome abbreviato può comunque rendere riconoscibile una persona e non è necessariamente un dato anonimo. Non è prevista la pubblicazione dell'email o dell'identificativo dell'account nella classifica visibile. Prima di partecipare è mostrato un avviso sulla visibilità dei punteggi. Per opporsi alla pubblicazione o richiedere la rimozione dei dati identificativi dalla classifica, si può contattare il titolare ai recapiti indicati nella sezione 12.</p>
             <h3>2.4 Dati inseriti nelle funzionalità AI</h3>
-            <p>Quando l'utente utilizza gli abbinamenti enogastronomici e la sessione Enologo AI possono essere trattati domande, richieste, descrizioni di piatti e alimenti, informazioni sui vini, preferenze e informazioni contestuali necessarie alla generazione delle risposte. I contenuti necessari vengono trasmessi a OpenAI tramite API. Il flusso applicativo della sessione Enologo non trasmette esplicitamente a OpenAI nome, email o identificativo Supabase dell'utente. Gli ultimi scambi sono mantenuti temporaneamente nella memoria della pagina e ritrasmessi a OpenAI per consentire risposte contestuali. La memoria viene eliminata alla scadenza della finestra locale di dieci minuti, al cambio di account o alla chiusura o ricarica della pagina. La cronologia non viene archiviata nel database MatchWine. Restano applicabili le modalità di conservazione di OpenAI. Si invita a non inserire dati sanitari o altre informazioni particolari non necessarie.</p>
+            <p>Le ricerche di piatti e vini, le domande, le descrizioni, le preferenze eventualmente comunicate e il contesto dell'abbinamento possono essere elaborati da MatchWine e, quando necessario per produrre una risposta, trasmessi a OpenAI tramite API. Nella chat con l'Enologo AI gli ultimi sei scambi sono mantenuti temporaneamente nella memoria della pagina e inviati insieme alle nuove domande per mantenere il contesto. La finestra locale è di dieci minuti; la memoria viene azzerata alla scadenza, al cambio di account e alla chiusura o ricarica della pagina. Il servizio non prevede il salvataggio della cronologia della chat nel database applicativo. L'autenticazione è gestita dal backend MatchWine; il flusso della chat non prevede l'invio esplicito a OpenAI di nome, email o identificativo Supabase. L'utente potrebbe tuttavia inserire spontaneamente informazioni identificative nei propri messaggi. Si applicano anche i periodi di conservazione del fornitore AI indicati nelle sezioni 4 e 9.</p>
             <h3>2.5 Immagini delle etichette</h3>
-            <p>Quando viene utilizzata la funzionalità di riconoscimento delle etichette, l'immagine può essere trasmessa a un servizio AI per l'elaborazione. Il flusso applicativo verificato non prevede l'archiviazione dell'immagine nel database MatchWine e non trasmette esplicitamente a OpenAI nome, email o identificativo dell'account.</p>
+            <p>Quando l'utente sceglie di fotografare un'etichetta o selezionare un'immagine dalla galleria, il browser elabora la foto e invia al backend i dati dell'immagine necessari al riconoscimento; questi possono essere trasmessi a OpenAI. Il flusso applicativo non è destinato alla conservazione delle foto nel database MatchWine. L'accesso alla fotocamera o alla galleria dipende dalla scelta dell'utente e dalle autorizzazioni del dispositivo. Si invita a inquadrare soltanto l'etichetta, evitando persone, documenti, indirizzi e altre informazioni estranee alla richiesta.</p>
             <h3>2.6 Dati tecnici e di sicurezza</h3>
-            <p>Possono essere trattati identificativi delle richieste e delle sessioni, date e orari, contatori di utilizzo, informazioni necessarie alla prevenzione degli abusi e informazioni tecniche trattate dai servizi infrastrutturali.</p>
-
+            <p>La navigazione, anche senza account, e le richieste ai servizi possono comportare il trattamento di indirizzi IP, informazioni su browser e dispositivo, orari, risorse richieste, identificativi di sessione e richiesta, esiti delle operazioni, contatori e informazioni diagnostiche. Tali dati possono essere generati automaticamente dal browser, dall'applicazione e dai servizi infrastrutturali. Per le statistiche di navigazione si veda la sezione 10.</p>
             <h3>2.7 Dati relativi agli acquisti</h3>
-            <p>Per gli acquisti possono essere trattati identificativo dell'account, prodotto, importo, valuta, identificativi Stripe della sessione di pagamento e della transazione, stato del pagamento, crediti attribuiti, date e informazioni relative a rimborsi e contestazioni. Ove necessario sono trattati anche i dati di fatturazione.</p>
+            <p>Per le ricariche e la gestione delle transazioni possono essere trattati identificativo dell'account, pacchetto acquistato, importo, valuta, data, identificativi Stripe, esiti dei pagamenti, crediti attribuiti, rimborsi, contestazioni ed eventuali dati identificativi, recapiti e dati di fatturazione necessari. Le informazioni provengono dall'utente, da MatchWine e dal prestatore di pagamento Stripe. Per i dati dei mezzi di pagamento si veda la sezione 7.</p>
+            <h3>2.8 Assistenza, comunicazioni e richieste privacy</h3>
+            <p>Quando l'utente contatta MatchWine, possono essere trattati l'indirizzo email, il nome eventualmente comunicato, il contenuto della richiesta, gli allegati, le informazioni necessarie per individuare l'account o la transazione e la corrispondenza intercorsa.</p>
 
             <h2>3. Finalità e basi giuridiche</h2>
+            <p>Le basi giuridiche sono individuate in funzione del singolo trattamento. La registrazione non equivale a un consenso indistinto all'utilizzo dei dati.</p>
             <ul>
-                <li><strong>Registrazione e gestione dell'account:</strong> esecuzione del contratto, art. 6(1)(b) GDPR.</li>
-                <li><strong>Abbinamenti enogastronomici e sessione Enologo AI:</strong> esecuzione del contratto, art. 6(1)(b) GDPR.</li>
-                <li><strong>Acquisto e gestione dei crediti ed eventuali abbonamenti già attivi:</strong> esecuzione del contratto, art. 6(1)(b) GDPR.</li>
-                <li><strong>Quiz, punteggi e classifiche:</strong> esecuzione del contratto, art. 6(1)(b) GDPR.</li>
-                <li><strong>Sicurezza e prevenzione degli abusi:</strong> legittimo interesse del titolare, art. 6(1)(f) GDPR, consistente nella protezione, integrità e disponibilità della piattaforma.</li>
-                <li><strong>Adempimenti normativi e amministrativi:</strong> obbligo legale, art. 6(1)(c) GDPR.</li>
-                <li><strong>Statistiche di utilizzo:</strong> legittimo interesse, nei limiti consentiti dalla normativa applicabile.</li>
-                <li><strong>Eventuali comunicazioni promozionali:</strong> consenso dell'interessato, ove richiesto dalla normativa.</li>
+                <li><strong>Account, autenticazione, servizi richiesti, preferiti, abbinamenti, riconoscimento delle etichette e chat AI:</strong> esecuzione del rapporto contrattuale o di misure precontrattuali richieste dall'utente (art. 6, par. 1, lett. b, GDPR), nella misura necessaria al servizio.</li>
+                <li><strong>Acquisti, attribuzione dei crediti, gestione di abbonamenti già attivi, assistenza contrattuale e rimborsi:</strong> esecuzione del contratto (lett. b); obbligo legale (lett. c) per gli adempimenti imposti dalla legge.</li>
+                <li><strong>Quiz, calcolo dei punteggi e progressione personale:</strong> esecuzione del servizio di gioco richiesto (lett. b), limitatamente ai dati necessari.</li>
+                <li><strong>Visualizzazione delle classifiche:</strong> legittimo interesse del titolare (lett. f) a offrire un'esperienza di gioco competitiva, riconoscere i risultati e favorire la partecipazione, limitando i dati pubblicati al nome visualizzato e al punteggio. Resta fermo il diritto di opposizione; tale trattamento è subordinato al bilanciamento con i diritti e le ragionevoli aspettative degli interessati.</li>
+                <li><strong>Sicurezza, disponibilità del servizio, prevenzione di frodi, abusi e attribuzioni indebite di crediti, diagnosi di malfunzionamenti:</strong> legittimo interesse (lett. f) alla tutela dell'infrastruttura, degli utenti e del patrimonio del titolare; obbligo legale (lett. c) quando il trattamento è imposto dalla normativa.</li>
+                <li><strong>Gestione delle richieste privacy, obblighi fiscali e contabili e richieste vincolanti delle autorità:</strong> obbligo legale (lett. c), in particolare gli obblighi previsti dal GDPR e dalla normativa applicabile.</li>
+                <li><strong>Assistenza non contrattuale, gestione dei reclami e accertamento, esercizio o difesa di diritti:</strong> legittimo interesse (lett. f) a rispondere alle richieste, documentare i rapporti e tutelare le parti in caso di contestazioni.</li>
+                <li><strong>Statistiche di navigazione e miglioramento tecnico:</strong> legittimo interesse (lett. f) a misurare e migliorare il servizio, quando il trattamento di dati personali è necessario, proporzionato e consentito; consenso (lett. a) quando richiesto. Per l'accesso o la memorizzazione di informazioni sul dispositivo si applicano anche le condizioni dell'art. 122 del Codice Privacy, indipendentemente dalla base giuridica GDPR.</li>
+                <li><strong>Eventuali comunicazioni promozionali future:</strong> consenso specifico (lett. a), se introdotte. Non sono necessarie per utilizzare il servizio.</li>
             </ul>
+            <p>Per i trattamenti fondati sul legittimo interesse, il titolare deve valutarne necessità e proporzionalità e bilanciarli con i diritti dell'interessato. È possibile chiedere informazioni sul bilanciamento e opporsi secondo la sezione 12.</p>
 
             <h2>4. Utilizzo dell'intelligenza artificiale</h2>
-            <p>MatchWine integra sistemi AI forniti da OpenAI tramite API per generare abbinamenti, suggerimenti e spiegazioni enogastronomiche, rispondere alle domande nella sessione Enologo AI ed elaborare immagini di etichette. I contenuti vengono trasmessi nella misura necessaria all'elaborazione del servizio.</p>
-            <p>Secondo le condizioni standard delle API OpenAI, i dati API non vengono utilizzati per addestrare o migliorare i modelli per impostazione predefinita, salvo adesione esplicita a programmi di condivisione. OpenAI può conservare temporaneamente i contenuti nei log di monitoraggio degli abusi: il periodo standard è fino a 30 giorni, salvo eccezioni previste dalle condizioni del servizio o dalla normativa.</p>
-            <p>La cronologia non viene conservata nel database MatchWine secondo il funzionamento implementato. Le risposte AI hanno finalità informative e di supporto e non costituiscono consulenza professionale personalizzata. MatchWine non utilizza sistemi decisionali automatizzati che producano effetti giuridici o incidano analogamente in modo significativo sulla persona.</p>
+            <p>MatchWine utilizza sistemi di intelligenza artificiale tramite le API OpenAI per generare suggerimenti e spiegazioni enogastronomiche, rispondere alle domande nella chat e riconoscere immagini di etichette. L'Enologo AI è un assistente artificiale, non una persona che risponde in tempo reale. I dati sono trasmessi nella misura necessaria alle funzionalità richieste; le risposte possono contenere errori e non sono una valutazione medica o sanitaria.</p>
+            <p>In base alle condizioni standard delle API, OpenAI non utilizza i contenuti API per addestrare i modelli per impostazione predefinita. Il servizio può conservare i contenuti e i metadati per monitorare gli abusi, normalmente fino a 30 giorni, con eccezioni previste dalla legge o dalle condizioni di sicurezza del fornitore; eventuali ulteriori conservazioni dipendono dagli endpoint e dalle impostazioni applicabili. Ulteriori informazioni sono disponibili nella <a href="https://developers.openai.com/api/docs/guides/your-data" target="_blank" rel="noopener noreferrer">documentazione OpenAI sul trattamento dei dati API</a>.</p>
+            <p>Non è necessario inserire dati sanitari, convinzioni religiose, altri dati appartenenti a categorie particolari ai sensi dell'art. 9 GDPR, informazioni su reati, credenziali, dati di pagamento o informazioni personali di terzi. L'utente è invitato a non trasmetterli; MatchWine non richiede tali informazioni per i suoi abbinamenti. Questa indicazione non limita gli obblighi del titolare in caso di ricezione accidentale.</p>
+            <p>Le raccomandazioni enogastronomiche, il calcolo dei punteggi, la gestione dei crediti e i controlli tecnici non sono destinati a prendere decisioni basate unicamente su trattamenti automatizzati che producano effetti giuridici o incidano in modo analogo significativamente sull'interessato, ai sensi dell'art. 22 GDPR. In caso di problemi con attribuzioni di crediti o controlli automatici, è possibile richiedere assistenza e una verifica al titolare. Non è prevista la profilazione pubblicitaria basata sul contenuto delle conversazioni.</p>
 
-            <h2>5. Modalità di trattamento e sicurezza</h2>
-            <p>Il trattamento avviene mediante strumenti informatici e telematici e procedure tecniche e organizzative adeguate. MatchWine utilizza Supabase per account, autenticazione, database, backend e funzioni server. Il database principale è configurato nella regione europea <strong>eu-west-1 (Irlanda)</strong>.</p>
-            <p>Sono adottate misure quali autenticazione, controlli degli accessi, protezione delle comunicazioni, limitazione delle richieste, controlli tecnici, procedure automatiche di pulizia e protezione delle credenziali. L'accesso ai dati è limitato alle necessità operative e di gestione della piattaforma.</p>
+            <h2>5. Modalità di trattamento, sicurezza e tutela del titolare</h2>
+            <p>Il trattamento avviene attraverso strumenti informatici e telematici. MatchWine utilizza misure tecniche e organizzative commisurate ai rischi, tra cui autenticazione, protezione delle comunicazioni, controllo degli accessi e delle richieste, gestione delle credenziali e limitazione dell'accesso ai dati. Il database principale Supabase è configurato nella regione europea eu-west-1 (Irlanda). Le misure di sicurezza sono soggette a verifica e aggiornamento; nessun sistema informatico è privo di rischi.</p>
+            <h3>5.1 Obblighi e prerogative del titolare</h3>
+            <p>Il titolare è tenuto a rispettare i principi di liceità, trasparenza, minimizzazione, esattezza, limitazione delle finalità e della conservazione, integrità e riservatezza, nonché a documentare le misure di conformità, gestire le richieste degli interessati e gli incidenti di sicurezza. Se ricorrono le condizioni degli artt. 33 e 34 GDPR, provvede alla notifica delle violazioni all'autorità competente e alla comunicazione agli interessati nei termini previsti.</p>
+            <p>Per proteggere il servizio e i propri diritti, il titolare può verificare transazioni e anomalie, documentare eventi di sicurezza, prevenire abusi, esaminare contestazioni e conservare gli elementi strettamente necessari all'accertamento, esercizio o difesa di un diritto, anche dopo la cessazione del rapporto, quando sussiste una base giuridica. Può comunicare i dati pertinenti a soggetti autorizzati, consulenti o autorità nei casi previsti dalla legge. Tali prerogative non autorizzano trattamenti indiscriminati, conservazioni illimitate o restrizioni arbitrarie dei diritti dell'interessato.</p>
+            <h3>5.2 Collaborazione dell'utente</h3>
+            <p>Per tutelare il proprio account e quello altrui, l'utente è invitato a mantenere aggiornati i dati comunicati, custodire le credenziali del proprio account Google, utilizzare le funzionalità senza trasmettere informazioni personali di altri soggetti non necessarie e segnalare eventuali accessi anomali. I doveri contrattuali e le regole di utilizzo sono disciplinati separatamente e non condizionano l'esercizio dei diritti privacy.</p>
 
-            <h2>6. Fornitori tecnologici e ruoli nel trattamento</h2>
+            <h2>6. Destinatari, fornitori tecnologici e ruoli nel trattamento</h2>
+            <p>I dati possono essere accessibili al titolare e alle persone da lui autorizzate, nei limiti delle mansioni. I fornitori che trattano dati per conto del titolare sono soggetti alle condizioni e agli accordi sul trattamento dei dati applicabili ai sensi dell'art. 28 GDPR. I fornitori che determinano autonomamente finalità e mezzi rispondono dei trattamenti svolti in qualità di titolari autonomi. Di seguito sono indicati i principali servizi coinvolti.</p>
             <h3>6.1 Supabase</h3>
-            <p>Fornisce database, autenticazione, gestione account, backend e funzioni server. Per i dati degli utenti trattati per erogare i servizi richiesti da MatchWine, Supabase opera come <strong>responsabile del trattamento</strong> e MatchWine come titolare, secondo il DPA. Per determinate informazioni di utilizzo dei propri servizi (Usage Data), Supabase può operare come titolare autonomo, secondo le condizioni contrattuali.</p>
+            <p>Database, autenticazione, account e funzioni backend. Tratta i dati applicativi per conto del titolare secondo il relativo <a href="https://supabase.com/legal/customer-resources/data-processing-addendum" target="_blank" rel="noopener noreferrer">DPA</a>. Per proprie attività autonome si applica la <a href="https://supabase.com/privacy" target="_blank" rel="noopener noreferrer">Privacy Policy Supabase</a>.</p>
             <h3>6.2 OpenAI</h3>
-            <p>Fornisce i servizi AI. Per i dati personali trasmessi tramite API e trattati per fornire i servizi richiesti, OpenAI opera come <strong>responsabile del trattamento</strong>, secondo il proprio DPA. Può inoltre trattare determinate informazioni per finalità proprie, quali sicurezza, prevenzione degli abusi e adempimenti normativi, secondo le condizioni applicabili.</p>
+            <p>Elabora le richieste AI per conto del titolare secondo il relativo <a href="https://openai.com/it-IT/policies/data-processing-addendum/" target="_blank" rel="noopener noreferrer">DPA</a>. I trattamenti eventualmente svolti per finalità proprie sono regolati dalle condizioni e dalle informative applicabili al servizio API.</p>
             <h3>6.3 Google</h3>
-            <p>Fornisce Google Login. Google opera come titolare autonomo per i trattamenti relativi alla gestione dei propri account, ai servizi di autenticazione e alla sicurezza della propria infrastruttura. MatchWine è titolare autonomo dei dati ricevuti tramite Google Login e successivamente trattati per creare e gestire gli account MatchWine.</p>
+            <p>Fornisce l'autenticazione mediante account Google. Google gestisce autonomamente l'account e i propri servizi di autenticazione; MatchWine è titolare dei dati ricevuti e utilizzati per i propri servizi. Google riceve inoltre richieste tecniche per i caratteri tipografici esterni e, quando l'utente sceglie di aprire un collegamento di ricerca, la relativa richiesta. Si veda la <a href="https://policies.google.com/privacy?hl=it" target="_blank" rel="noopener noreferrer">Privacy Policy Google</a>.</p>
             <h3>6.4 Netlify</h3>
-            <p>Fornisce hosting, pubblicazione e distribuzione. Per i dati personali trattati per conto di MatchWine nell'erogazione dei servizi di hosting e infrastruttura, Netlify opera come <strong>responsabile del trattamento</strong>, secondo il proprio Data Processing Agreement. Gli eventuali trattamenti per finalità proprie sono disciplinati dalla relativa documentazione.</p>
+            <p>Fornisce hosting e distribuzione del sito e può trattare dati tecnici di connessione. Per il trattamento per conto di MatchWine si applicano gli accordi pertinenti; per le attività autonome si veda la <a href="https://www.netlify.com/privacy/" target="_blank" rel="noopener noreferrer">Privacy Policy Netlify</a>.</p>
             <h3>6.5 Cloudflare</h3>
-            <p>Fornisce Cloudflare Web Analytics e, ove applicabile, servizi infrastrutturali e di sicurezza. Il ruolo dipende dal servizio: per i dati trattati secondo le istruzioni di MatchWine opera come responsabile, ove previsto dal relativo accordo; per le informazioni trattate autonomamente per gestione, sicurezza e miglioramento dei propri servizi opera secondo le proprie condizioni e informative.</p>
-            <h3>6.6 Stripe – Servizi di pagamento</h3>
-            <p>MatchWine utilizza Stripe per elaborare i pagamenti degli acquisti digitali. I ruoli privacy delle società Stripe dipendono dalle singole attività: responsabile per i trattamenti effettuati per conto di MatchWine e titolare autonomo per le attività per cui determina finalità e mezzi, incluse, secondo i casi, prevenzione frodi, sicurezza, obblighi normativi e gestione dei servizi di pagamento.</p>
-            <p>I dati personali non vengono venduti a terzi.</p>
+            <p>Fornisce Web Analytics per statistiche di navigazione e può intervenire nell'erogazione delle risorse distribuite tramite CDN. I ruoli dipendono dalle attività e dalle condizioni del singolo servizio. Si veda la <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener noreferrer">Privacy Policy Cloudflare</a>.</p>
+            <h3>6.6 Stripe</h3>
+            <p>Fornisce i servizi di pagamento e tratta dati per conto di MatchWine o come titolare autonomo, a seconda dell'operazione, anche per sicurezza, prevenzione delle frodi, conformità e obblighi dei servizi di pagamento. Si vedano il <a href="https://stripe.com/legal/dpa" target="_blank" rel="noopener noreferrer">DPA Stripe</a> e la sezione 7.</p>
+            <h3>6.7 Risorse esterne per il funzionamento del sito</h3>
+            <p>Il browser carica i caratteri Google Fonts (fonts.googleapis.com e fonts.gstatic.com), il codice Tailwind CSS (cdn.tailwindcss.com), la libreria Supabase JavaScript da jsDelivr (cdn.jsdelivr.net) e le icone Lucide da UNPKG (unpkg.com). Queste richieste possono comunicare ai rispettivi fornitori e alle loro reti di distribuzione l'indirizzo IP, i dati tecnici del browser, la risorsa richiesta e, secondo le impostazioni del browser, informazioni sulla pagina di provenienza. La finalità è distribuire i componenti necessari alla presentazione e al funzionamento dell'app; la base per il trattamento dei dati personali da parte di MatchWine è il legittimo interesse a erogare il sito in modo funzionale, nei limiti della necessità e del bilanciamento. Tali servizi non sono integrati per finalità di pubblicità comportamentale. Si vedano le informative pertinenti di Google, <a href="https://www.jsdelivr.com/terms/privacy-policy" target="_blank" rel="noopener noreferrer">jsDelivr</a> e dei rispettivi gestori delle risorse.</p>
+            <h3>6.8 Altri destinatari e servizi scelti dall'utente</h3>
+            <p>Possono ricevere dati, quando necessario e con idonea base giuridica, professionisti contabili e legali, fornitori di servizi di posta e assistenza, autorità e organi giudiziari. I dati visibili in classifica sono accessibili a chi consulta la relativa funzionalità.</p>
+            <p>La funzione di condivisione genera nel browser una scheda PNG contenente l'abbinamento e le informazioni enogastronomiche mostrate nella scheda. L'utente può visualizzarla, salvarla o, se il dispositivo è compatibile, inviarla tramite la funzione nativa di condivisione, scegliendo autonomamente un'applicazione o un destinatario (ad esempio WhatsApp, Instagram, Facebook, email o altri servizi disponibili). La funzione non invia la scheda a un server di condivisione MatchWine, non accede alle credenziali social e non pubblica automaticamente sui profili dell'utente. La preparazione locale della scheda, quando implica un trattamento di dati personali da parte di MatchWine, è effettuata per eseguire la funzione richiesta (art. 6, par. 1, lett. b, GDPR). Prima di condividere, l'utente è invitato a verificare il contenuto e la visibilità della pubblicazione, evitando di diffondere informazioni personali di terzi senza titolo. Dopo la consegna della scheda all'applicazione scelta, i destinatari e i gestori dei servizi esterni trattano i contenuti secondo i rispettivi ruoli e informative; MatchWine non controlla l'ulteriore diffusione né può garantirne la rimozione presso terzi. Anche l'apertura dei collegamenti di ricerca per ricette e vini avviene per scelta dell'utente e comporta una navigazione verso il servizio esterno.</p>
+            <p>MatchWine non vende dati personali a terzi.</p>
 
             <h2>7. Pagamenti tramite Stripe Checkout</h2>
-            <p>Il venditore diretto dei pacchetti di crediti è Alessandro Bonin, titolare di MatchWine. Stripe opera come fornitore dei servizi di pagamento, non come venditore dei crediti. Gli acquisti sono effettuati tramite Stripe Checkout, con pagamento singolo. L'offerta di nuovi abbonamenti Premium è attualmente sospesa.</p>
-            <p>Per eseguire il pagamento, MatchWine trasmette a Stripe l'identificativo dell'account e le informazioni sul pacchetto acquistato. Nella pagina di pagamento Stripe può raccogliere direttamente dati identificativi, recapiti, dati di fatturazione, informazioni sul metodo di pagamento e dati tecnici necessari alla sicurezza e alla prevenzione delle frodi. I dati completi delle carte non transitano nel backend di MatchWine e non sono conservati nei suoi database.</p>
-            <p>MatchWine riceve da Stripe gli identificativi e gli esiti delle transazioni e le informazioni necessarie per verificare il pagamento, attribuire i crediti, gestire rimborsi, contestazioni, assistenza e adempimenti amministrativi e fiscali. Le basi giuridiche sono l'esecuzione del contratto, gli obblighi di legge e, per la prevenzione delle frodi e la difesa dei diritti, il legittimo interesse del titolare. Il conferimento dei dati necessari al pagamento è indispensabile per completare l'acquisto, ma non per utilizzare le funzionalità gratuite.</p>
-            <p>Gli obblighi commerciali e fiscali del venditore restano in capo al titolare di MatchWine. Per i trattamenti svolti autonomamente da Stripe, si rimanda alla <a href="https://stripe.com/it/privacy" target="_blank" rel="noopener noreferrer">informativa privacy di Stripe</a>.</p>
+            <p>Il venditore diretto dei pacchetti di crediti è Alessandro Bonin, titolare di MatchWine. Stripe è il prestatore dei servizi di pagamento, non il venditore dei crediti. Le ricariche attualmente offerte sono acquisti singoli; l'offerta di nuovi abbonamenti Premium è sospesa. I dati degli eventuali abbonamenti già attivi sono trattati per gestire il rapporto e la sua cessazione.</p>
+            <p>Per predisporre il pagamento, MatchWine comunica a Stripe l'identificativo dell'account, il pacchetto e le informazioni tecniche necessarie alla sessione di acquisto. L'utente inserisce i dati del mezzo di pagamento nella pagina Stripe Checkout. Stripe può raccogliere recapiti, dati di fatturazione, informazioni sul metodo di pagamento e dati tecnici per verifiche di sicurezza e conformità. I numeri completi delle carte e i codici di sicurezza non sono raccolti dal frontend o dal backend MatchWine.</p>
+            <p>MatchWine riceve da Stripe gli identificativi e gli esiti delle operazioni necessari per verificare il pagamento, attribuire i crediti, riconciliare gli incassi, fornire assistenza, gestire rimborsi e contestazioni e adempiere agli obblighi fiscali. Questi trattamenti si fondano sulle basi giuridiche indicate nella sezione 3. Il conferimento dei dati richiesti per la transazione è necessario per acquistare, ma non per accedere alle funzionalità gratuite disponibili.</p>
+            <p>Gli obblighi commerciali e fiscali del venditore restano in capo al titolare di MatchWine. Per i trattamenti autonomi di Stripe si rimanda alla sua <a href="https://stripe.com/it/privacy" target="_blank" rel="noopener noreferrer">informativa privacy</a>.</p>
 
-            <h2>8. Trasferimento dei dati verso Paesi terzi</h2>
-            <p>Alcuni fornitori possono trattare dati personali anche al di fuori dello Spazio Economico Europeo. La localizzazione del database principale in Irlanda non esclude trattamenti in altri Paesi per servizi, supporto, infrastrutture o subfornitori.</p>
-            <p>Gli eventuali trasferimenti avvengono nel rispetto degli articoli 44 e seguenti GDPR e possono basarsi, secondo il caso, su decisioni di adeguatezza, Clausole Contrattuali Standard approvate dalla Commissione europea o altre garanzie previste dalla normativa. Per informazioni sulle garanzie applicate è possibile scrivere a <a href="mailto:info@matchwine.it">info@matchwine.it</a>.</p>
+            <h2>8. Trasferimenti di dati fuori dallo Spazio Economico Europeo</h2>
+            <p>Pur essendo il database principale in Irlanda, i fornitori possono trattare dati o accedervi anche da Paesi esterni allo Spazio Economico Europeo, per esempio dagli Stati Uniti o, per determinati servizi Supabase, da Singapore. Ciò può riguardare infrastrutture, assistenza, subfornitori, servizi AI, autenticazione, pagamento e distribuzione di risorse.</p>
+            <p>I trasferimenti soggetti al capo V GDPR devono essere fondati su una decisione di adeguatezza applicabile (compreso, per i destinatari statunitensi effettivamente certificati e per i trattamenti coperti, il quadro UE-USA sulla protezione dei dati), oppure su garanzie appropriate, come le clausole contrattuali standard della Commissione europea, con valutazione delle circostanze e misure supplementari ove necessarie. Gli accordi pubblici di Supabase, OpenAI e Stripe prevedono meccanismi di trasferimento basati anche sulle clausole contrattuali standard. L'applicazione concreta dipende dal fornitore, dal destinatario e dal servizio utilizzato. È possibile ottenere informazioni sui Paesi interessati e una copia delle garanzie applicabili, con eventuali oscuramenti strettamente necessari, scrivendo a <a href="mailto:info@matchwine.it">info@matchwine.it</a>.</p>
 
             <h2>9. Periodi di conservazione dei dati</h2>
-            <p>MatchWine conserva i dati per il tempo necessario alle finalità per cui sono raccolti, nel rispetto dei principi di limitazione della conservazione e minimizzazione previsti dall'articolo 5 GDPR.</p>
-            <h3>9.1 Account e profilo</h3><p>I dati identificativi e del profilo sono conservati per la durata del rapporto con l'utente e fino alla cancellazione dell'account, fatti salvi obblighi di legge e periodi tecnici relativi alle copie di sicurezza.</p>
-            <h3>9.2 Quiz e classifiche</h3><p>Le risposte ai quiz Trivia sono conservate per un periodo massimo di <strong>13 mesi</strong>. La procedura automatica elimina i record che hanno superato il periodo previsto. Livelli e badge sono conservati per la durata del rapporto, salvo cancellazione o obblighi di legge.</p>
-            <h3>9.3 Log API</h3><p>I record della tabella applicativa <code>api_usage_logs</code>, utilizzati per monitorare consumi e richieste ai servizi, sono conservati per <strong>90 giorni</strong>. La procedura automatica elimina i record precedenti a tale periodo.</p>
-            <h3>9.4 Controllo delle richieste</h3><p>I record della tabella <code>chat_request_guard</code>, utilizzati per protezione delle richieste e prevenzione degli abusi, sono conservati per un massimo di <strong>7 giorni</strong>.</p>
-            <h3>9.5 Pulizia automatica</h3><p>Le procedure automatiche di pulizia dei dati applicativi interessati vengono eseguite quotidianamente alle <strong>03:00 UTC</strong> e riguardano in particolare log API, dati di controllo delle richieste e dati Trivia soggetti a scadenza.</p>
-            <h3>9.6 Backup Supabase</h3><p>Il database principale è ospitato su Supabase Pro nella regione <strong>eu-west-1 (Irlanda)</strong>. I backup giornalieri sono conservati per <strong>7 giorni</strong>, secondo la configurazione del servizio. La funzionalità Point-in-Time Recovery (PITR) non è attivata. I backup possono contenere temporaneamente dati già eliminati dal database operativo fino alla scadenza del relativo ciclo.</p>
-            <h3>9.7 OpenAI</h3><p>La cronologia Enologo AI non viene conservata nel database MatchWine. OpenAI può conservare i dati nei log di monitoraggio degli abusi per un periodo standard fino a <strong>30 giorni</strong>, salvo eccezioni previste dalle condizioni del servizio o dalla normativa. I dati API non vengono utilizzati per addestrare i modelli per impostazione predefinita.</p>
-            <h3>9.8 Cloudflare Web Analytics</h3><p>I dati grezzi utilizzati per le statistiche sono conservati per <strong>7 giorni</strong>; successivamente vengono mantenuti in forma aggregata secondo le modalità del servizio. Cloudflare Web Analytics è progettato per funzionare senza cookie di tracciamento, localStorage o tecniche di fingerprinting.</p>
-            <h3>9.9 Netlify</h3><p>I log tecnici consultabili attraverso il pannello Netlify sono disponibili per una finestra di consultazione di <strong>24 ore</strong>, secondo la configurazione verificata. Eventuali ulteriori dati tecnici sono trattati secondo le condizioni e i periodi applicabili ai rispettivi servizi.</p>
-            <h3>9.10 Google</h3><p>MatchWine conserva i dati ricevuti tramite Google Login per la durata del rapporto e fino alla cancellazione dell'account, fatti salvi gli obblighi di legge. Google tratta autonomamente i dati relativi ai propri account e servizi secondo le proprie condizioni e politiche di conservazione.</p>
-            <h3>9.11 Stripe – Pagamenti</h3><p>MatchWine conserva i dati delle transazioni per la gestione degli acquisti, la riconciliazione dei pagamenti, i rimborsi e le contestazioni, per il tempo necessario a tali finalità e alla tutela dei diritti. La documentazione contabile e fiscale soggetta a conservazione obbligatoria è mantenuta per i termini di legge applicabili (di regola dieci anni per la documentazione contabile, ove previsto), anche dopo la cancellazione dell’account. Stripe applica i propri periodi di conservazione ai trattamenti svolti autonomamente.</p>
-            <h3>9.12 Cancellazione</h3><p>Al termine dei periodi applicabili i dati vengono cancellati o resi anonimi, ove possibile, fatti salvi obblighi normativi, esigenze di accertamento o difesa di un diritto e periodi tecnici di conservazione delle copie di sicurezza.</p>
+            <p>La conservazione è limitata al tempo necessario per ciascuna finalità. I termini operativi indicati di seguito si riferiscono alle rispettive categorie di dati, non a tutti i dati indistintamente. Le cancellazioni periodiche possono avvenire al primo ciclo utile dopo la scadenza.</p>
+            <h3>9.1 Account e profilo</h3><p>Per la durata del rapporto e fino alla cancellazione dell'account; successivamente sono conservati soltanto i dati necessari per obblighi di legge, contestazioni, sicurezza o difesa di diritti, nei limiti indicati di seguito. I preferiti e i dati di progressione personale seguono la durata dell'account, salvo cancellazione anticipata ove disponibile.</p>
+            <h3>9.2 Quiz e classifiche</h3><p>Per le risposte individuali ai quiz è previsto un ciclo di conservazione di <strong>13 mesi</strong>. Punteggi storici, livelli e badge necessari alla progressione possono essere mantenuti per la durata dell'account. Le classifiche sono riferite ai periodi mensile e annuale; restano esercitabili i diritti relativi alla visibilità del nome e del punteggio.</p>
+            <h3>9.3 Log API applicativi</h3><p>Per i registri applicativi di utilizzo delle API (api_usage_logs) il periodo ordinario previsto è di <strong>90 giorni</strong>. Eventuali log dei fornitori seguono le rispettive condizioni e non coincidono necessariamente con i registri applicativi.</p>
+            <h3>9.4 Controllo delle richieste</h3><p>Per i dati applicativi di controllo delle richieste chat (chat_request_guard) il periodo ordinario previsto è di <strong>7 giorni</strong>.</p>
+            <h3>9.5 Pulizia periodica</h3><p>La politica di conservazione prevede procedure periodiche di eliminazione dei dati applicativi soggetti a scadenza, secondo i cicli indicati. Eventuali informazioni strettamente necessarie alla gestione di un incidente o di una contestazione possono essere conservate separatamente per il tempo necessario alla relativa finalità.</p>
+            <h3>9.6 Backup Supabase</h3><p>Per il database principale su Supabase Pro è previsto un ciclo di backup giornalieri di <strong>7 giorni</strong>. Le copie di sicurezza possono contenere temporaneamente dati rimossi dal sistema operativo. L'accesso è limitato alle esigenze di ripristino e sicurezza; in caso di ripristino devono essere rispettate le cancellazioni già effettuate.</p>
+            <h3>9.7 OpenAI e memoria della chat</h3><p>La memoria locale degli ultimi sei scambi dell'Enologo AI è limitata alla finestra di <strong>10 minuti</strong> e non è destinata all'archiviazione nel database MatchWine. La conservazione da parte di OpenAI nei log standard di monitoraggio degli abusi è normalmente fino a <strong>30 giorni</strong>, salvo le eccezioni e le ulteriori condizioni indicate nella sezione 4.</p>
+            <h3>9.8 Cloudflare Web Analytics</h3><p>Le informazioni di navigazione vengono trattate secondo il ciclo di conservazione del servizio, che prevede ordinariamente <strong>7 giorni</strong> per i dati non aggregati; le statistiche aggregate sono conservate secondo le modalità del fornitore. I dati effettivamente anonimi non sono soggetti alle regole GDPR sui dati personali.</p>
+            <h3>9.9 Netlify e altri servizi infrastrutturali</h3><p>La durata dei log tecnici dipende dal servizio e dalla configurazione applicata. La finestra di consultazione dei log nel pannello Netlify non corrisponde necessariamente alla durata effettiva di conservazione dei dati presso il fornitore. I dati tecnici sono trattati per le necessità di funzionamento, sicurezza e diagnostica, secondo le condizioni applicabili.</p>
+            <h3>9.10 Autenticazione Google</h3><p>I dati del profilo ricevuti da MatchWine seguono il ciclo dell'account. Google conserva i dati dei propri servizi secondo le condizioni e le impostazioni dell'account Google.</p>
+            <h3>9.11 Acquisti e documentazione fiscale</h3><p>I dati delle transazioni sono conservati per la gestione e verifica degli acquisti, la riconciliazione, gli adempimenti di legge e le eventuali contestazioni. La documentazione contabile e fiscale soggetta a conservazione obbligatoria è mantenuta per i termini previsti dalla legge (di regola <strong>10 anni</strong> per le scritture e i documenti contabili cui si applica tale termine, salvo proroghe o diversi obblighi). Per la difesa di diritti i dati pertinenti possono essere conservati fino alla scadenza dei termini di prescrizione applicabili e, in caso di controversia, fino alla sua definizione e agli eventuali adempimenti conseguenti. Stripe applica i propri periodi ai trattamenti autonomi.</p>
+            <h3>9.12 Assistenza, richieste privacy e cancellazione</h3><p>La corrispondenza di assistenza è conservata per il tempo necessario alla gestione della richiesta e agli eventuali obblighi o contestazioni conseguenti. Le evidenze delle richieste privacy, delle risposte e degli eventuali consensi o revoche sono conservate nella misura necessaria per documentare il rispetto della normativa e tutelare i diritti delle parti. Alla cessazione della finalità, i dati sono cancellati o resi effettivamente anonimi, salvo obblighi di conservazione o esigenze di tutela giuridica specifiche e documentabili.</p>
 
-            <h2>10. Cookie e strumenti di analisi</h2>
-            <p>MatchWine utilizza tecnologie tecniche necessarie al funzionamento della piattaforma, all'autenticazione e alla sicurezza. Utilizza inoltre Cloudflare Web Analytics per statistiche sul traffico e sull'utilizzo del sito. Il servizio è progettato per funzionare senza cookie di tracciamento e senza tecniche di fingerprinting.</p>
-            <p>Eventuali cookie e strumenti strettamente necessari sono utilizzati nei limiti previsti dalla normativa. L'introduzione di cookie di profilazione o altri strumenti non strettamente necessari sarà subordinata al consenso preventivo, quando richiesto. Per maggiori dettagli si rimanda alla Cookie Policy di MatchWine.</p>
+            <h2>10. Cookie, memoria del dispositivo e statistiche di navigazione</h2>
+            <p>MatchWine utilizza strumenti tecnici necessari al funzionamento del sito e alla gestione dell'accesso. L'autenticazione Supabase utilizza la memoria locale del browser (localStorage) per mantenere e aggiornare la sessione; la cronologia della chat è invece mantenuta temporaneamente nella memoria della pagina. La cancellazione dei dati locali o il blocco di tali strumenti può comportare la perdita della sessione o l'impossibilità di utilizzare alcune funzioni.</p>
+            <p>Il sito integra Cloudflare Web Analytics per statistiche sulle visite e sulle prestazioni. Il servizio è progettato per non utilizzare cookie di tracciamento, localStorage o tecniche di fingerprinting. Possono essere trattati dati di navigazione e informazioni tecniche, quali pagina, provenienza, browser, tipologia di dispositivo e misure delle prestazioni. L'assenza di cookie non esclude di per sé l'applicazione della normativa sulla protezione dei dati e sugli strumenti di tracciamento.</p>
+            <p>L'accesso o la memorizzazione di informazioni nel terminale è disciplinato anche dall'art. 122 del Codice Privacy. Gli strumenti non rientranti nelle eccezioni previste dalla normativa richiedono il consenso preventivo. Il trattamento statistico deve rispettare le condizioni di minimizzazione e limitazione delle finalità applicabili. La <a href="#cookie-policy" onclick="openCookiePolicy(); return false;">Cookie Policy</a> descrive in dettaglio gli strumenti effettivamente utilizzati, le durate e le modalità di gestione delle preferenze. I servizi esterni aperti volontariamente dall'utente, come Google e Stripe Checkout, possono utilizzare strumenti propri secondo le rispettive informative.</p>
 
             <h2>11. Comunicazioni commerciali e marketing</h2>
-            <p>MatchWine distingue le comunicazioni necessarie all'erogazione del servizio (account, sicurezza, autenticazione, acquisti e informazioni sui servizi richiesti) dalle eventuali comunicazioni commerciali.</p>
-            <p>Newsletter, offerte, promozioni e campagne pubblicitarie rivolte agli utenti saranno effettuate nel rispetto della normativa e, ove necessario, previo consenso specifico. Il consenso è facoltativo e non condiziona l'accesso ai servizi principali; può essere revocato in qualsiasi momento. Eventuali nuove finalità saranno comunicate mediante aggiornamento dell'informativa e, ove necessario, richiesta di consenso.</p>
+            <p>Le comunicazioni necessarie alla gestione dell'account, della sicurezza, degli acquisti e dell'assistenza sono distinte dalle comunicazioni promozionali. L'iscrizione a MatchWine e l'utilizzo delle funzionalità non costituiscono consenso a ricevere pubblicità, newsletter o offerte.</p>
+            <p>Qualora vengano introdotti servizi di marketing diretto, saranno forniti gli avvisi e raccolti i consensi specifici necessari prima del trattamento. Il consenso sarà facoltativo, separato e revocabile senza pregiudizio per i servizi principali. L'interessato potrà sempre opporsi al marketing diretto. Non sono previste la cessione dei dati personali a inserzionisti o la profilazione pubblicitaria delle conversazioni AI.</p>
 
-            <h2>12. Diritti dell'interessato</h2>
-            <p>Ai sensi degli articoli 15–22 GDPR, l'interessato può esercitare, nei limiti e alle condizioni previste dalla normativa, i seguenti diritti:</p>
-            <ul><li>Accesso ai dati personali e ricezione di una copia.</li><li>Rettifica dei dati inesatti o incompleti.</li><li>Cancellazione nei casi previsti dalla normativa.</li><li>Limitazione del trattamento nei casi previsti.</li><li>Portabilità dei dati, nei casi previsti.</li><li>Opposizione ai trattamenti basati sul legittimo interesse per motivi connessi alla propria situazione particolare.</li><li>Opposizione in qualsiasi momento al marketing diretto.</li><li>Revoca del consenso, senza pregiudicare la liceità del trattamento precedente.</li></ul>
-            <p>L'interessato può inoltre proporre reclamo al <a href="https://www.garanteprivacy.it" target="_blank" rel="noopener noreferrer">Garante per la protezione dei dati personali</a>.</p>
-            <p>Le richieste possono essere inviate a <a href="mailto:info@matchwine.it">info@matchwine.it</a>. Il titolare fornirà riscontro senza ingiustificato ritardo e, in ogni caso, entro un mese. Il termine può essere prorogato di ulteriori due mesi nei casi previsti dal GDPR; l'interessato sarà informato della proroga e dei motivi entro il primo mese. L'esercizio dei diritti è generalmente gratuito, salvo i casi previsti dalla normativa.</p>
+            <h2>12. Diritti dell'interessato e gestione delle richieste</h2>
+            <p>Ai sensi degli artt. 15–22 GDPR, nei casi e alle condizioni previste, l'interessato può:</p>
+            <ul>
+                <li>ottenere conferma del trattamento, accedere ai dati e riceverne copia;</li>
+                <li>rettificare i dati inesatti e integrare quelli incompleti;</li>
+                <li>richiedere la cancellazione dei dati o la limitazione del trattamento;</li>
+                <li>ricevere in formato strutturato, di uso comune e leggibile da dispositivo automatico i dati forniti, quando il trattamento automatizzato si basa sul consenso o sul contratto, e chiederne la trasmissione a un altro titolare ove tecnicamente fattibile;</li>
+                <li>revocare il consenso in qualsiasi momento, senza pregiudicare la liceità dei trattamenti già effettuati;</li>
+                <li>esercitare le garanzie previste dall'art. 22 GDPR qualora si applichi tale disposizione.</li>
+            </ul>
+            <h3>12.1 Diritto di opposizione</h3>
+            <p><strong>È possibile opporsi in qualsiasi momento ai trattamenti basati sul legittimo interesse, per motivi connessi alla propria situazione particolare, inclusa la visibilità del nome in classifica. Il titolare interrompe il trattamento salvo che dimostri motivi legittimi cogenti prevalenti oppure la necessità di accertare, esercitare o difendere un diritto. L'opposizione al marketing diretto, se effettuato, è esercitabile in qualsiasi momento senza necessità di motivazione e comporta la cessazione di tale trattamento.</strong></p>
+            <h3>12.2 Modalità, tempi e limiti</h3>
+            <p>Le richieste possono essere inviate gratuitamente, di regola, a <a href="mailto:info@matchwine.it">info@matchwine.it</a>. Il titolare risponde senza ingiustificato ritardo e comunque entro un mese dalla ricezione. In caso di necessità, tenuto conto della complessità e del numero delle richieste, il termine può essere prorogato di ulteriori due mesi, informando l'interessato entro il primo mese e indicandone i motivi.</p>
+            <p>Se sussistono ragionevoli dubbi sull'identità del richiedente, possono essere richieste soltanto le informazioni ulteriori necessarie per verificarla. In presenza di richieste manifestamente infondate o eccessive, in particolare per il carattere ripetitivo, il titolare può applicare un contributo ragionevole basato sui costi amministrativi oppure rifiutare di darvi seguito, nei limiti dell'art. 12 GDPR e assumendosi l'onere di dimostrare tali condizioni. Se non dà seguito a una richiesta, comunica entro un mese i motivi e la possibilità di proporre reclamo e ricorso giurisdizionale.</p>
+            <p>Il diritto alla cancellazione non è assoluto: possono essere mantenuti i dati strettamente necessari, tra l'altro, all'adempimento di un obbligo legale o all'accertamento, esercizio o difesa di un diritto, ai sensi dell'art. 17, par. 3, GDPR. Il titolare limita l'utilizzo dei dati conservati alle finalità che giustificano tale conservazione.</p>
+            <h3>12.3 Reclamo e tutela giurisdizionale</h3>
+            <p>L'interessato può proporre reclamo al <a href="https://www.garanteprivacy.it" target="_blank" rel="noopener noreferrer">Garante per la protezione dei dati personali</a> o all'autorità di controllo competente ai sensi dell'art. 77 GDPR, senza pregiudizio per il diritto di ricorrere all'autorità giudiziaria.</p>
 
             <h2>13. Cancellazione dell'account</h2>
-            <p>L'utente può richiedere la cancellazione dell'account attraverso l'apposita funzionalità disponibile nella piattaforma oppure contattando <a href="mailto:info@matchwine.it">info@matchwine.it</a>.</p>
-            <p>La procedura è progettata per eliminare il profilo e i dati applicativi associati, compresi crediti residui, preferiti, risposte Trivia e punteggi, nei limiti consentiti dalla normativa. I dati soggetti a obblighi di conservazione e le copie tecniche di backup ancora presenti nei relativi cicli possono essere mantenuti per il tempo strettamente necessario e non sono utilizzati per finalità incompatibili con la cancellazione richiesta.</p>
-            <p>La cancellazione dell'account non comporta automaticamente la cancellazione dei dati conservati autonomamente dai fornitori per obblighi legali o altre finalità legittime. I dati delle transazioni necessari per obblighi di legge o tutela dei diritti possono essere conservati anche dopo la cancellazione, limitandone l’accesso e il collegamento al profilo ove possibile. Gli eventuali abbonamenti Premium già attivi sono gestiti secondo le procedure di cessazione del servizio, per evitare rinnovi non desiderati.</p>
+            <p>L'utente può avviare la cancellazione attraverso la funzione «Elimina account» oppure contattare il titolare. La procedura è destinata a rimuovere l'identità di accesso e i dati applicativi associati (profilo, preferiti, crediti residui, risposte e punteggi), secondo le condizioni di legge. Gli effetti economici sui crediti eventualmente acquistati e non utilizzati sono disciplinati dalla normativa applicabile e dai Termini e Condizioni, senza limitare il diritto alla cancellazione dei dati personali.</p>
+            <p>La procedura comprende, per gli eventuali abbonamenti e operazioni di pagamento ancora in corso, le verifiche necessarie alla cessazione del rapporto e alla prevenzione di rinnovi o acquisti non desiderati. Se un'operazione non può essere completata automaticamente, l'utente può rivolgersi al titolare per ottenere assistenza; la cancellazione non è considerata conclusa finché non è stata effettivamente eseguita.</p>
+            <p>Possono essere conservati, con accesso limitato, i dati delle transazioni e le evidenze strettamente necessarie per obblighi fiscali, rimborsi, contestazioni, sicurezza e tutela giuridica, secondo la sezione 9. I backup possono contenere temporaneamente dati già cancellati. La cancellazione MatchWine non elimina l'account Google né comporta automaticamente l'eliminazione dei dati trattati dai fornitori in qualità di titolari autonomi. Il titolare gestisce le richieste verso i propri responsabili e, ove previsto dall'art. 19 GDPR, comunica ai destinatari la rettifica, la cancellazione o la limitazione.</p>
 
-            <h2>14. Natura del conferimento dei dati</h2>
-            <p>Il conferimento dei dati necessari alla registrazione, all'autenticazione e all'utilizzo delle funzionalità richieste è necessario per erogare i servizi. Il mancato conferimento può impedire la creazione dell'account o l'utilizzo di determinate funzionalità. Il conferimento dei dati per eventuali finalità promozionali è facoltativo e il mancato consenso non pregiudica l'accesso ai servizi principali.</p>
+            <h2>14. Natura del conferimento dei dati e tutela dei minori</h2>
+            <p>La consultazione dei contenuti gratuiti disponibili senza account non richiede la registrazione. I dati tecnici necessari possono comunque essere trattati per fornire il sito. Il conferimento dei dati identificativi e di autenticazione è necessario per creare e utilizzare l'account. Le domande, i dati degli abbinamenti e le foto sono richiesti soltanto per le relative funzionalità; la partecipazione al quiz e l'utilizzo della chat o della fotocamera sono facoltativi. I dati necessari all'acquisto sono indispensabili per eseguire il pagamento; il mancato conferimento dei dati richiesti per una specifica funzione può impedirne l'erogazione. Il consenso a eventuali finalità promozionali è sempre facoltativo.</p>
+            <h3>14.1 Minori</h3>
+            <p>Per la natura enologica dei contenuti, MatchWine si rivolge a un pubblico adulto e non è concepito per raccogliere intenzionalmente dati di minori. L'autenticazione Google non costituisce di per sé una verifica della maggiore età. Se emergono dati riferiti a minori, il titolare valuta la liceità del trattamento tenendo conto dell'età, della capacità di agire e delle tutele applicabili, adottando le misure necessarie, inclusa la cancellazione ove dovuta. L'interessato o chi esercita la responsabilità genitoriale può contattare il titolare. Eventuali limiti di accesso e acquisto saranno disciplinati nei Termini e Condizioni nel rispetto della legge.</p>
 
             <h2>15. Modifiche all'informativa</h2>
-            <p>Il titolare può aggiornare la presente Privacy Policy in caso di modifiche normative, tecnologiche, organizzative o in occasione dell'introduzione di nuove funzionalità. Le modifiche saranno pubblicate su questa pagina con indicazione della data di aggiornamento. Qualora vengano introdotte nuove finalità o modalità sostanzialmente diverse di trattamento, gli utenti saranno informati secondo quanto previsto dalla normativa.</p>
+            <p>Il titolare può aggiornare l'informativa quando mutano la normativa, i fornitori, le modalità di trattamento o le funzionalità. La versione aggiornata sarà pubblicata con la relativa data. Prima di trattare dati per nuove finalità, il titolare fornirà le informazioni richieste dal GDPR e acquisirà un nuovo consenso quando necessario. Le modifiche sostanziali saranno comunicate con modalità adeguate; la semplice prosecuzione dell'utilizzo non costituisce un nuovo consenso.</p>
 
             <h2>16. Contatti</h2>
-            <p>Per qualsiasi informazione, chiarimento o richiesta relativa alla presente informativa e al trattamento dei dati personali:</p>
-            <p><strong>Alessandro Bonin</strong><br>Via XI Febbraio 8, Parabiago (MI), Italia<br>Email: <a href="mailto:info@matchwine.it">info@matchwine.it</a><br>Sito web: <a href="https://www.matchwine.it" target="_blank" rel="noopener noreferrer">www.matchwine.it</a></p>
+            <p>Per informazioni, richieste relative ai dati personali, opposizioni o segnalazioni di sicurezza:</p>
+            <p><strong>Alessandro Bonin – MatchWine</strong><br>Via XI Febbraio 8, 20015 Parabiago (MI), Italia<br>Email: <a href="mailto:info@matchwine.it">info@matchwine.it</a><br>Sito web: <a href="https://www.matchwine.it" target="_blank" rel="noopener noreferrer">www.matchwine.it</a></p>
             <div class="mt-10 pt-5 border-t border-[#e8d9bd] text-center"><p class="privacy-meta">MatchWine · Informativa sul trattamento dei dati personali</p><button type="button" class="privacy-back mt-3" onclick="closePrivacyPolicy()"><i data-lucide="arrow-left" class="w-4 h-4"></i><span>Torna a MatchWine</span></button></div>
         </article>
     </div>
 </section>
 
+<section id="cookiePolicyPage" aria-label="Cookie Policy MatchWine" aria-hidden="true" role="dialog" aria-modal="true" tabindex="-1">
+    <div class="privacy-topbar">
+        <div class="mx-auto max-w-5xl px-4 py-3 flex items-center justify-between gap-3">
+            <img src="images/Logo_MatchWine.png" alt="MatchWine" class="h-10 w-auto object-contain" onerror="this.style.display='none'">
+            <button type="button" class="privacy-back" onclick="closeCookiePolicy()" aria-label="Torna a MatchWine"><i data-lucide="arrow-left" class="w-4 h-4"></i><span>Torna a MatchWine</span></button>
+        </div>
+    </div>
+    <div class="privacy-shell">
+        <article class="privacy-paper">
+            <div class="text-center mb-8">
+                <p class="privacy-kicker">Cookie e tecnologie del dispositivo</p>
+                <h1 class="mt-3">Cookie Policy</h1>
+                <p class="privacy-meta mt-3">Ultimo aggiornamento: 2 dicembre 2026</p>
+            </div>
+            <p>La presente informativa riguarda il sito matchwine.it e la relativa applicazione web progressiva (PWA). Descrive i cookie, le tecnologie di memorizzazione sul dispositivo e gli strumenti di misurazione utilizzati per il funzionamento del servizio. Integra la <a href="#privacy" onclick="openPrivacyPolicy(); return false;">Privacy Policy</a> e si fonda sull'art. 122 del D.lgs. 196/2003, sulla direttiva 2002/58/CE e sul Regolamento (UE) 2016/679 (GDPR), tenuto conto delle <a href="https://www.garanteprivacy.it/home/docweb/-/docweb-display/docweb/9677876" target="_blank" rel="noopener noreferrer">Linee guida del Garante del 10 giugno 2021</a>.</p>
+
+            <h2>1. Titolare e ambito dell'informativa</h2>
+            <p>Il titolare del trattamento è <strong>Alessandro Bonin – MatchWine</strong>, Via XI Febbraio 8, 20015 Parabiago (MI), Italia. Contatti: <a href="mailto:info@matchwine.it">info@matchwine.it</a>. La consultazione dell'informativa non costituisce consenso al trattamento dei dati.</p>
+
+            <h2>2. Cookie e altre tecnologie</h2>
+            <p>I cookie sono piccoli dati che un sito può memorizzare nel browser e ricevere in occasione di richieste successive. Possono essere temporanei (di sessione) o persistenti, propri del sito o di terzi. Anche tecnologie diverse dai cookie, come localStorage e sessionStorage, possono conservare informazioni nel dispositivo. La cache del browser può conservare risorse per accelerare il caricamento. La normativa tutela le informazioni nel terminale anche quando non costituiscono dati personali.</p>
+            <p>Gli strumenti strettamente necessari a trasmettere una comunicazione o a fornire una funzione espressamente richiesta non richiedono il consenso previsto dall'art. 122. Le altre operazioni di memorizzazione o accesso che rientrano nella disciplina richiedono il consenso preventivo, salvo altra esenzione applicabile. Per il trattamento di dati personali si applicano inoltre le basi giuridiche e le garanzie indicate nella Privacy Policy.</p>
+
+            <h2>3. Strumenti tecnici di MatchWine</h2>
+            <h3>3.1 Autenticazione Supabase – localStorage</h3>
+            <p><strong>Fornitore e origine:</strong> Supabase, tramite la libreria di autenticazione; il dato è memorizzato nell'origine di MatchWine. <strong>Nome:</strong> chiave del tipo <code>sb-&lt;progetto&gt;-auth-token</code>. <strong>Finalità:</strong> conservare e aggiornare la sessione scelta dall'utente, riconoscere l'account e autorizzare l'accesso alle funzioni riservate. Può contenere token di autenticazione, token restituiti dal fornitore di accesso e dati della sessione.</p>
+            <p><strong>Durata:</strong> la memoria locale è persistente; la sessione può essere aggiornata finché valida. La disconnessione o la cancellazione dei dati del sito rimuove la sessione locale; i token sono soggetti alle rispettive scadenze e revoche. Non è previsto un termine fisso di scadenza del localStorage indipendente dal ciclo della sessione. <strong>Consenso:</strong> non richiesto per la gestione tecnica dell'accesso richiesto. Documentazione: <a href="https://supabase.com/privacy" target="_blank" rel="noopener noreferrer">Privacy Policy Supabase</a>.</p>
+            <h3>3.2 Cache e PWA</h3>
+            <p>Il browser può conservare file grafici, script, caratteri tipografici e altre risorse statiche per il normale caricamento del sito e la fruizione come applicazione installabile. Questa memorizzazione tecnica segue le regole del browser, le intestazioni di cache e le eventuali funzionalità PWA effettivamente disponibili sul dispositivo. La durata varia con la validità della risorsa e le impostazioni del browser; è possibile cancellare i dati del sito e la cache. Non viene attribuita a tali risorse una finalità di profilazione.</p>
+            <h3>3.3 Memoria temporanea della pagina</h3>
+            <p>La cronologia recente della conversazione con il Maestro Enologo è gestita nella memoria della pagina, distinta dal localStorage e dai cookie, per consentire continuità alla conversazione durante la sessione. La memoria non equivale a una cronologia persistente nel browser. Per i dati inviati al backend e al servizio AI e i relativi tempi di conservazione si rinvia alla Privacy Policy.</p>
+            <p>Nelle verifiche effettuate in Chrome in modalità incognito il 2 dicembre 2026, prima dell'accesso non sono emersi cookie o voci in localStorage e sessionStorage di MatchWine. Dopo l'accesso è risultata la voce tecnica di sessione nel localStorage e non sono emersi cookie sul dominio MatchWine. Questi riscontri riguardano il percorso e le impostazioni del browser verificati e non garantiscono l'assenza di strumenti di terzi in ogni ambiente.</p>
+
+            <h2>4. Cloudflare Web Analytics – statistiche di navigazione</h2>
+            <p>MatchWine integra Cloudflare Web Analytics per misurare visite, funzionamento e prestazioni. Il codice di misurazione RUM (Real User Monitoring) viene caricato dal dominio <strong>static.cloudflareinsights.com</strong> e trasmette dati al servizio Cloudflare anche al caricamento della pagina.</p>
+            <p><strong>Dati e finalità:</strong> indirizzo della pagina, eventuale provenienza della visita, informazioni tecniche sul browser e sistema operativo, tempi di caricamento e navigazione, utilizzo della memoria JavaScript, identificativo del singolo caricamento (<code>pageloadId</code>) e identificativo del sito. Le informazioni sono utilizzate da MatchWine per valutare l'uso del servizio e individuare problemi tecnici, non per creare profili pubblicitari né per combinare le statistiche con gli account degli utenti.</p>
+            <p>Secondo la <a href="https://developers.cloudflare.com/speed/observatory/rum-beacon/" target="_blank" rel="noopener noreferrer">documentazione del fornitore</a>, il beacon non scrive né legge cookie, localStorage, sessionStorage o IndexedDB; utilizza misure temporanee rese disponibili dal browser. Cloudflare riceve l'indirizzo IP nella comunicazione di rete e dichiara di scartarlo nel centro dati senza registrarlo nei database e log principali del servizio RUM. Il fornitore dichiara inoltre di non seguire individualmente gli utenti attraverso le proprietà web dei suoi clienti. Il trattamento può avvenire in Paesi diversi da quello di origine.</p>
+            <p><strong>Durata:</strong> le misure disponibili nel browser riguardano il caricamento corrente. Secondo le <a href="https://developers.cloudflare.com/web-analytics/faq/" target="_blank" rel="noopener noreferrer">FAQ ufficiali</a>, i dati dei beacon non campionati sono mantenuti per 7 giorni; successivamente vengono aggregati e ridotti per la conservazione più lunga. La consultazione delle statistiche nel servizio è disponibile per i sei mesi precedenti; questo intervallo non costituisce una garanzia di cancellazione integrale lato fornitore. Per le ulteriori informazioni: <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener noreferrer">Privacy Policy Cloudflare</a>.</p>
+            <p><strong>Regime applicabile:</strong> l'assenza di cookie non basta, da sola, a dimostrare l'esenzione dal consenso. Per gli strumenti statistici assimilabili a quelli tecnici rilevano la limitazione alle statistiche aggregate del servizio, la minimizzazione degli identificativi e l'assenza di incroci o comunicazioni ulteriori incompatibili con tale finalità. MatchWine è tenuto a verificare tali condizioni e, quando il consenso preventivo risulta necessario, a raccoglierlo prima dell'attivazione dello strumento. L'interessato può rivolgersi al titolare per informazioni e per esercitare, ove applicabile, il diritto di opposizione al trattamento statistico.</p>
+
+            <h2>5. Servizi esterni e autenticazione Google</h2>
+            <p>Quando l'utente sceglie di accedere con Google, il browser viene indirizzato al flusso di autenticazione Google tramite Supabase e torna a MatchWine. Google può leggere o impostare propri cookie o tecnologie per la gestione dell'account, la sicurezza, la verifica dell'accesso e le altre finalità previste dalle sue informative. I tempi di permanenza variano in funzione dello strumento e delle impostazioni dell'utente; si consultino la <a href="https://policies.google.com/technologies/cookies?hl=it" target="_blank" rel="noopener noreferrer">pagina Google sui cookie</a> e la <a href="https://policies.google.com/privacy?hl=it" target="_blank" rel="noopener noreferrer">Privacy Policy Google</a>. La necessità tecnica dell'autenticazione richiesta non equivale a un'autorizzazione generale per finalità ulteriori.</p>
+            <h3>5.1 Risorse grafiche e librerie esterne</h3>
+            <p>Il sito carica caratteri da Google Fonts, la libreria Supabase da jsDelivr, Tailwind CSS dalla relativa CDN e Lucide da unpkg. Queste richieste permettono di visualizzare e far funzionare l'interfaccia e possono comunicare al fornitore indirizzo IP, intestazioni HTTP e altri dati tecnici necessari alla connessione. Il semplice caricamento di una risorsa non dimostra l'impostazione di cookie. Per i trattamenti connessi si rinvia alla Privacy Policy e alle informative dei fornitori.</p>
+
+            <h3>5.2 Condivisione degli abbinamenti e servizi social</h3>
+            <p>La funzione di condivisione genera localmente una scheda PNG, che può essere salvata oppure consegnata, su iniziativa dell'utente, alla funzione di condivisione del dispositivo. Tra le destinazioni compatibili possono figurare WhatsApp, Instagram, Facebook, email e altre applicazioni installate. La funzione di MatchWine non integra plugin social, pixel pubblicitari o SDK di tali piattaforme e non introduce specifici cookie o memorizzazioni persistenti di tracciamento per la condivisione. La scheda è mantenuta temporaneamente nella memoria del browser per l'anteprima; l'eventuale salvataggio dell'immagine avviene su richiesta dell'utente.</p>
+            <p>Le applicazioni o i siti esterni selezionati possono utilizzare propri cookie, identificativi o tecnologie analoghe, secondo le rispettive informative e le impostazioni del dispositivo. L'uso della funzione non equivale a un consenso generalizzato a strumenti di tracciamento di terzi. MatchWine non gestisce le preferenze di tali servizi. Per maggiori informazioni sui dati condivisi si rinvia alla Privacy Policy, sezione 6.8.</p>
+
+            <h2>6. Acquisto dei crediti tramite Stripe</h2>
+            <p>Quando l'utente sceglie una ricarica, MatchWine avvia il pagamento tramite una pagina Stripe Checkout esterna. Stripe può utilizzare cookie e tecnologie analoghe per il funzionamento del pagamento, l'autenticazione, la sicurezza e la prevenzione delle frodi, nonché altre finalità indicate nelle proprie informative. La scelta di acquistare non costituisce consenso a strumenti non necessari. La natura, la durata e le eventuali preferenze relative agli strumenti Stripe sono illustrate nella <a href="https://stripe.com/it/legal/cookies-policy" target="_blank" rel="noopener noreferrer">Cookie Policy Stripe</a> e nella <a href="https://stripe.com/it/privacy" target="_blank" rel="noopener noreferrer">Privacy Policy Stripe</a>. I singoli cookie della pagina di pagamento dipendono anche dal metodo di pagamento e dai servizi utilizzati; non sono stati rilevati mediante il test della sola homepage MatchWine.</p>
+
+            <h2>7. Profilazione e pubblicità</h2>
+            <p>MatchWine non integra attualmente nel proprio frontend pixel pubblicitari o strumenti dedicati alla profilazione commerciale, come Meta Pixel, TikTok Pixel o Google Analytics. L'eventuale introduzione futura di tecnologie non necessarie sarà accompagnata da un aggiornamento dell'informativa e, ove richiesto, da un meccanismo che consenta all'utente di accettarle o rifiutarle prima dell'attivazione, modificando o revocando la scelta con facilità. I servizi esterni visitati su iniziativa dell'utente applicano le loro informative.</p>
+
+            <h2>8. Gestione delle tecnologie e delle preferenze</h2>
+            <p>L'utente può disconnettersi da MatchWine, cancellare cookie e dati del sito, svuotare la cache e configurare le impostazioni del proprio browser. Il blocco o la rimozione dei dati tecnici può impedire il mantenimento dell'accesso o rendere indisponibili alcune funzioni. La cancellazione locale non determina automaticamente la cancellazione dell'account o dei dati già conservati sui server.</p>
+            <p>Per le istruzioni: <a href="https://support.google.com/chrome/answer/95647?hl=it" target="_blank" rel="noopener noreferrer">Chrome</a>, <a href="https://support.apple.com/it-it/guide/safari/sfri11471/mac" target="_blank" rel="noopener noreferrer">Safari</a>, <a href="https://support.mozilla.org/it/kb/Eliminare%20i%20cookie" target="_blank" rel="noopener noreferrer">Firefox</a> o le impostazioni del browser utilizzato. Il blocco dei cookie da solo non necessariamente impedisce le misurazioni prive di cookie. Eventuali controlli del browser non sostituiscono il consenso preventivo che spetta al titolare raccogliere quando previsto.</p>
+
+            <h2>9. Diritti, destinatari e trasferimenti</h2>
+            <p>Per le basi giuridiche dei trattamenti di dati personali, i destinatari, i trasferimenti internazionali, la conservazione e le modalità di esercizio dei diritti, si rinvia alla <a href="#privacy" onclick="openPrivacyPolicy(); return false;">Privacy Policy</a>. Nei casi previsti dal GDPR, l'interessato può chiedere accesso, rettifica, cancellazione, limitazione, portabilità, opposizione o revocare il consenso, se prestato, scrivendo a <a href="mailto:info@matchwine.it">info@matchwine.it</a>. È possibile presentare reclamo al <a href="https://www.garanteprivacy.it" target="_blank" rel="noopener noreferrer">Garante per la protezione dei dati personali</a>. Il titolare può conservare le informazioni strettamente necessarie per obblighi di legge e per la difesa di diritti, nei limiti del GDPR.</p>
+
+            <h2>10. Aggiornamenti</h2>
+            <p>Questa informativa viene aggiornata in caso di modifiche alle tecnologie, alle finalità o alla disciplina applicabile. La data della versione è indicata in apertura. Le modifiche sostanziali saranno comunicate con modalità adeguate e, quando necessario, sarà richiesto un nuovo consenso prima dell'attivazione di strumenti non esenti.</p>
+            <div class="mt-10 pt-5 border-t border-[#e8d9bd] text-center"><p class="privacy-meta">MatchWine · Cookie Policy</p><button type="button" class="privacy-back mt-3" onclick="closeCookiePolicy()"><i data-lucide="arrow-left" class="w-4 h-4"></i><span>Torna a MatchWine</span></button></div>
+        </article>
+    </div>
+</section>
+
+<section id="termsPage" aria-label="Termini e Condizioni MatchWine" aria-hidden="true" role="dialog" aria-modal="true" tabindex="-1">
+    <div class="privacy-topbar">
+        <div class="mx-auto max-w-5xl px-4 py-3 flex items-center justify-between gap-3">
+            <img src="images/Logo_MatchWine.png" alt="MatchWine" class="h-10 w-auto object-contain" onerror="this.style.display='none'">
+            <button type="button" class="privacy-back" onclick="closeTermsPage()" aria-label="Torna a MatchWine"><i data-lucide="arrow-left" class="w-4 h-4"></i><span>Torna a MatchWine</span></button>
+        </div>
+    </div>
+    <div class="privacy-shell">
+        <article class="privacy-paper">
+            <div class="text-center mb-8">
+                <p class="privacy-kicker">Informazioni contrattuali</p>
+                <h1 class="mt-3">Termini e Condizioni</h1>
+                <p class="privacy-meta mt-3">Ultimo aggiornamento: 2 dicembre 2026</p>
+            </div>
+            <div class="mw-terms-prelaunch" role="note">
+                <strong>Versione predisposta per il lancio.</strong> Il testo è in attesa di validazione e dell'attivazione delle procedure di accettazione, acquisto e recesso descritte. Le disposizioni relative alle nuove ricariche non sono ancora operative; questa pubblicazione non costituisce una richiesta di accettazione.
+            </div>
+            <h2>1. Identità del professionista e ambito del contratto</h2>
+            <p>MatchWine (matchwine.it) è un servizio digitale, progetto di AiB StudioLab, denominazione commerciale utilizzata da Alessandro Bonin, titolare dell'attività e controparte contrattuale dell'utente, con indirizzo in Via XI Febbraio 8, 20015 Parabiago (MI), Italia, partita IVA IT14991470965 (di seguito, il «Titolare»).</p>
+            <p>Contatti: <a href="mailto:info@matchwine.it">info@matchwine.it</a>; tel. <a href="tel:+393485362014">+39 348 536 2014</a>. L'assistenza telefonica è disponibile dal lunedì al venerdì, dalle 09:00 alle 15:00, esclusi i festivi. Le comunicazioni scritte possono essere inviate in qualsiasi momento; il Titolare le gestisce entro tempi ragionevoli e nel rispetto delle scadenze di legge.</p>
+            <p>I presenti Termini disciplinano l'accesso, la registrazione e l'uso del servizio, nonché l'acquisto e l'utilizzo dei crediti. Il servizio è rivolto inizialmente al mercato italiano. Per consumatore si intende la persona fisica che agisce per scopi estranei alla propria attività imprenditoriale o professionale. Le norme inderogabili a tutela del consumatore prevalgono su eventuali disposizioni incompatibili dei presenti Termini.</p>
+            <h2>2. Caratteristiche del servizio e requisiti tecnici</h2>
+            <p>MatchWine offre strumenti di abbinamento enogastronomico dal piatto al vino e dal vino al piatto, suggerimenti, riconoscimento di etichette da immagini, un assistente conversazionale AI denominato Maestro Enologo, preferiti, condivisione di abbinamenti, quiz e classifiche. Alcuni abbinamenti della selezione predisposta dal sommelier sono consultabili gratuitamente; le ulteriori elaborazioni possono richiedere crediti secondo quanto indicato nell'interfaccia.</p>
+            <p>MatchWine è accessibile via browser e, ove compatibile, installabile come applicazione web progressiva (PWA). Sono necessari un dispositivo e un browser aggiornati, una connessione a Internet e, per le funzioni riservate, un account Google utilizzabile per l'autenticazione. Fotocamera, galleria e condivisione dipendono dalle autorizzazioni e dalla compatibilità del dispositivo. L'installazione della PWA non garantisce il funzionamento offline delle funzionalità che richiedono servizi remoti. Eventuali costi di connessione sono a carico dell'utente secondo il suo contratto con il fornitore di connettività.</p>
+            <h2>3. Maggiore età, registrazione e account</h2>
+            <p>Il servizio è riservato ai maggiorenni. Prima della registrazione o della prima abilitazione dell'account, l'utente dichiara di avere almeno 18 anni e accetta espressamente la versione dei presenti Termini resa disponibile. La dichiarazione non costituisce una verifica documentale dell'età. Qualora emergano elementi attendibili di mancato rispetto del requisito, il Titolare può adottare misure proporzionate a tutela dell'utente e del servizio.</p>
+            <p>L'accesso avviene mediante Google Login. L'utente deve utilizzare un account legittimamente disponibile, mantenere sicure le proprie credenziali, fornire informazioni corrette quando richieste e segnalare tempestivamente accessi non autorizzati. L'account è personale; è vietato cederlo, rivenderlo o condividerne l'accesso allo scopo di eludere limiti o condizioni del servizio. Non è consentito creare o utilizzare account multipli per ottenere indebitamente bonus o aggirare misure di sicurezza. L'utente non risponde automaticamente degli utilizzi non autorizzati indipendenti dalla propria condotta.</p>
+            <p>La Privacy Policy e la Cookie Policy sono informative distinte dal contratto. La loro consultazione non equivale a un consenso generalizzato al trattamento dei dati.</p>
+            <h2>4. Consumo responsabile e limiti dei contenuti enologici</h2>
+            <p>MatchWine promuove la conoscenza della cultura enogastronomica. Non vende né somministra bevande alcoliche. I suggerimenti non costituiscono un invito a bere alcol, a consumarne quantità determinate o a effettuare acquisti. Il consumo di alcol comporta rischi per la salute; si raccomanda di evitarlo in gravidanza, prima della guida e quando controindicato per ragioni di salute, terapia o sicurezza. Non bere è una scelta legittima. L'utente deve rispettare le norme applicabili al consumo e all'acquisto di alcolici.</p>
+            <h2>5. Intelligenza artificiale e attendibilità delle informazioni</h2>
+            <p>Le funzionalità AI producono risultati mediante elaborazione automatizzata. I suggerimenti, le descrizioni, le spiegazioni, le risposte del Maestro Enologo e i riconoscimenti fotografici hanno finalità informative e orientative. Possono contenere errori, omissioni, dati non aggiornati o riferimenti inesistenti. Il Maestro Enologo è un assistente virtuale, non un enologo umano che presta una consulenza individuale in tempo reale. I criteri enogastronomici predisposti dal sommelier non rendono infallibile ogni elaborazione automatizzata.</p>
+            <p>Prima di acquistare prodotti o assumere decisioni sulla base dei risultati, l'utente deve valutarne criticamente l'attendibilità e, ove necessario, verificare etichetta, produttore, annata, denominazione, ingredienti, disponibilità e prezzo presso fonti affidabili. Il servizio non certifica autenticità, provenienza, qualità o sicurezza delle bottiglie e non garantisce il gradimento soggettivo di un abbinamento. Le fasce di prezzo e i suggerimenti commerciali non costituiscono preventivi o garanzie di disponibilità.</p>
+            <p>MatchWine non eroga diagnosi, prescrizioni o consulenze sanitarie, nutrizionali o allergologiche. I risultati non sono idonei a stabilire l'assenza di allergeni o la compatibilità di alcol e alimenti con condizioni cliniche o farmaci. Per tali questioni consultare fonti ufficiali e professionisti qualificati. Queste avvertenze non escludono gli obblighi di conformità del servizio o la responsabilità del Titolare prevista dalla legge.</p>
+            <h2>6. Crediti, bonus e utilizzo</h2>
+            <p>I crediti sono unità di fruizione del servizio MatchWine; non sono denaro, valuta elettronica, strumenti di pagamento verso terzi o titoli di investimento. Sono associati all'account, non trasferibili né rivendibili e non convertibili in denaro, salvo rimborsi previsti dalla legge o dai presenti Termini.</p>
+            <p>Il primo accesso idoneo con Google dà diritto a 10 crediti gratuiti, una sola volta per utente, nel rispetto delle regole antiabuso. I bonus gratuiti non hanno valore monetario rimborsabile. Gli abbinamenti gratuiti indicati nell'interfaccia non richiedono crediti; una ricerca a pagamento richiede un credito. La sessione del Maestro Enologo dura dieci minuti e richiede un credito. Prima di ogni funzione che comporti un addebito, il relativo costo deve essere reso conoscibile all'utente. Il numero di richieste effettuabili dipende anche dai limiti tecnici e dalle misure ragionevoli di sicurezza e corretto utilizzo; non è promessa una quantità illimitata di risposte nella singola sessione.</p>
+            <p>I crediti acquistati non hanno una scadenza ordinaria; rimangono utilizzabili fino al consumo, fatti salvi gli effetti di recesso, rimborso, cessazione dell'account o del servizio disciplinati più avanti. I crediti gratuiti ordinari non hanno una scadenza programmata. Eventuali future promozioni con regole diverse devono indicarle prima dell'adesione. Gli eventuali errori di contabilizzazione saranno verificati e corretti, senza sottrarre crediti legittimamente spettanti all'utente. In caso di addebito senza prestazione imputabile al servizio, il Titolare verifica la segnalazione e ripristina i crediti o applica il rimedio dovuto.</p>
+            <h2>7. Prezzi e acquisti</h2>
+            <p>Le ricariche previste per il lancio sono:</p>
+            <div class="mw-terms-table-wrap"><table>
+            <thead>
+            <tr>
+              <th>Pacchetto</th>
+              <th style="text-align:right">Prezzo totale</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr>
+              <td>10 crediti</td>
+              <td style="text-align:right">1,00 €</td>
+            </tr>
+            <tr>
+              <td>25 crediti</td>
+              <td style="text-align:right">2,00 €</td>
+            </tr>
+            <tr>
+              <td>100 crediti</td>
+              <td style="text-align:right">5,00 €</td>
+            </tr>
+            <tr>
+              <td>300 crediti</td>
+              <td style="text-align:right">10,00 €</td>
+            </tr>
+            </tbody>
+            </table></div>
+            <p>I prezzi sono espressi in euro e comprendono le imposte eventualmente dovute e gli oneri a carico del cliente indicati prima del pagamento. Il Titolare opera in regime forfettario e non applica l'IVA alle operazioni per le quali il regime prevede la non applicazione dell'imposta. Le ricariche sono acquisti singoli, senza rinnovi automatici. L'attivazione di nuovi abbonamenti Premium è sospesa; eventuali rapporti già validamente conclusi restano disciplinati dalle rispettive condizioni e dalla legge.</p>
+            <p>Le variazioni di prezzo si applicano ai nuovi acquisti e non incidono sul saldo dei crediti già legittimamente acquistati né sul prezzo originariamente pagato. Le modifiche sostanziali al valore di fruizione dei crediti già acquistati sono soggette alle garanzie della sezione 16.</p>
+            <h2>8. Conclusione del contratto, pagamento e conferma</h2>
+            <p>Il venditore è il Titolare. Stripe opera quale prestatore di servizi di pagamento e non come venditore dei crediti o Merchant of Record. Il cliente sceglie il pacchetto, verifica quantità e prezzo, può correggere eventuali errori di selezione prima dell'ordine, consulta le informazioni precontrattuali e compie le dichiarazioni richieste per l'acquisto e, se desiderato, per l'esecuzione immediata. Il pagamento è effettuato tramite il checkout Stripe. Il comando finale di acquisto indica chiaramente l'obbligo di pagamento.</p>
+            <p>Il contratto di ricarica si conclude con la conferma dell'ordine accettato e del pagamento riuscito. L'attribuzione dei crediti avviene dopo verifica del pagamento; in caso di esito incerto, l'utente non dovrebbe ripetere l'acquisto prima di verificare lo stato o contattare l'assistenza. Il Titolare invia senza indebito ritardo la conferma contrattuale su supporto durevole, comprensiva delle informazioni obbligatorie e delle dichiarazioni rilevanti. La lingua contrattuale è l'italiano. L'utente può conservare la versione dei Termini ricevuta e richiedere all'assistenza la documentazione contrattuale che lo riguarda. Il Titolare conserva le evidenze dell'ordine e delle accettazioni per le finalità e i periodi indicati nella Privacy Policy.</p>
+            <h2>9. Fatturazione</h2>
+            <p>Per le prestazioni esonerate dall'emissione obbligatoria di fattura, il cliente che desidera riceverla deve richiederla entro il momento di effettuazione dell'operazione, scrivendo a info@matchwine.it, come previsto dall'articolo 22, primo comma, n. 6-ter, del DPR 633/1972, ove applicabile. Si raccomanda di inviare la richiesta prima del pagamento.</p>
+            <p>La richiesta deve contenere i dati fiscali necessari, corretti, completi e aggiornati: nome e cognome o denominazione, indirizzo fiscale, codice fiscale e, ove pertinente, partita IVA e informazioni di recapito elettronico richieste dalla normativa. Il cliente è responsabile della veridicità dei dati comunicati, fatti salvi gli obblighi di verifica e rettifica del Titolare. Le richieste tardive sono trattate nei limiti consentiti dalla legge. Restano fermi tutti i casi di fatturazione obbligatoria, inclusi quelli applicabili ai committenti professionali. La ricevuta del pagamento Stripe non costituisce di per sé fattura fiscale del Titolare.</p>
+            <h2>10. Diritto di recesso del consumatore</h2>
+            <p>Salve le eccezioni previste dalla legge, il consumatore può recedere dal contratto di acquisto entro 14 giorni dalla sua conclusione senza motivazione. Il termine è calcolato secondo le disposizioni applicabili; l'omessa o tardiva informazione sul diritto di recesso può comportarne il prolungamento ai sensi dell'articolo 53 del Codice del Consumo. L'esercizio del diritto è tempestivo se la dichiarazione è inviata prima della scadenza.</p>
+            <p>Il consumatore può utilizzare la funzione «Esercita il diritto di recesso» accessibile nell'area account, sezione «I miei acquisti», durante tutto il periodo in cui il diritto è esercitabile. Dopo aver identificato il contratto e fornito o confermato il proprio nome e il recapito elettronico per la ricevuta, può inviare la dichiarazione tramite «Conferma recesso». Il Titolare trasmette senza indebito ritardo una ricevuta su supporto durevole, con il contenuto della dichiarazione e la data e ora di trasmissione. Il consumatore può, in alternativa, inviare a info@matchwine.it una dichiarazione inequivocabile oppure utilizzare il modulo riportato in appendice, senza che l'uso del modulo sia obbligatorio. L'area acquisti indica il termine di recesso applicabile e, dopo l'effettiva scadenza, non offre più la funzione per quel contratto; rimangono disponibili i canali di assistenza e gli altri rimedi di legge.</p>
+            <h2>11. Esecuzione immediata e rimborso</h2>
+            <p>L'accredito non determina da solo la perdita del diritto di recesso. Per iniziare a fruire del servizio durante il termine di recesso, il consumatore può presentare, mediante una dichiarazione specifica e non preselezionata, richiesta espressa di esecuzione immediata e presa d'atto della perdita del diritto a completa esecuzione del contratto. In assenza della richiesta, l'esecuzione anticipata non viene avviata sulla base della sola accettazione dei Termini.</p>
+            <p>Quando il consumatore recede dopo aver richiesto validamente l'inizio della prestazione e ricevuto le informazioni previste dalla legge, l'importo dovuto per la prestazione già eseguita è calcolato in proporzione al prezzo contrattuale e alla prestazione effettivamente ricevuta fino alla comunicazione di recesso, secondo l'articolo 57 del Codice del Consumo. Per pacchetti di crediti omogenei, il calcolo considera i crediti effettivamente consumati imputabili allo specifico acquisto e il relativo prezzo unitario, nei limiti in cui rappresentino una misura proporzionata del servizio ricevuto. Se il prezzo complessivo è eccessivo, si applica il criterio del valore di mercato nei casi di legge. In mancanza delle condizioni legali per addebitare la prestazione anticipata, non vengono trattenuti costi non dovuti. Quando tutte le prestazioni acquistate sono state integralmente eseguite, il diritto viene meno soltanto se risultano soddisfatti i presupposti dell'articolo 59, comma 1, lettera a), del Codice del Consumo.</p>
+            <p>Esempio indicativo: su 300 crediti pagati 10,00 €, se tre crediti imputabili a quella ricarica sono stati effettivamente utilizzati, e ricorrono tutti i presupposti di legge, l'importo proporzionale utilizzato è 0,10 € e il rimborso è 9,90 €. I crediti residui della ricarica oggetto di recesso vengono revocati; il saldo non interessato non viene modificato. La contabilizzazione distingue bonus e ricariche: si consumano prima i crediti gratuiti e poi quelli acquistati a partire dalla ricarica meno recente. Eventuali arrotondamenti ai centesimi non devono penalizzare il consumatore rispetto al rimborso dovuto.</p>
+            <p>Il rimborso dovuto è effettuato senza indebito ritardo e comunque entro 14 giorni dalla comunicazione di recesso, con lo stesso mezzo di pagamento utilizzato, salvo diverso accordo espresso senza costi per il consumatore. Le commissioni del prestatore di pagamento non sono trattenute dal rimborso spettante. Il Titolare può effettuare manualmente il rimborso tramite Stripe. L'invio della dichiarazione non è subordinato a un'approvazione discrezionale del Titolare.</p>
+            <h2>12. Assenza di rimborsi volontari oltre il termine</h2>
+            <p>Decorso il termine legale di recesso, i crediti acquistati, anche se non utilizzati, non sono oggetto di rimborso volontario per semplice ripensamento. Restano utilizzabili alle condizioni del contratto. Sono fatti salvi i rimborsi e gli altri rimedi dovuti per legge, tra cui quelli relativi a mancata fornitura, difetti di conformità, risoluzione e altri casi previsti dalla normativa. La presente regola non limita il diritto di contestare addebiti non autorizzati o erronei.</p>
+            <h2>13. Regole di utilizzo, sicurezza e contenuti dell'utente</h2>
+            <p>L'utente deve utilizzare MatchWine nel rispetto della legge, dei diritti di terzi e delle condizioni del servizio. Sono vietati, in particolare: accessi abusivi; manomissione di crediti, pagamenti, risultati o classifiche; elusione dolosa dei controlli; sfruttamento intenzionale di vulnerabilità; automazione massiva non autorizzata, scraping e richieste destinate a compromettere l'infrastruttura; distribuzione di software malevolo; impersonificazione; tentativi di estrarre credenziali, segreti o dati di altri utenti; uso dell'AI per produrre contenuti illeciti o violare diritti altrui; rivendita non autorizzata del servizio e delle credenziali. È consentita la normale fruizione personale, la condivisione tramite le funzioni previste e quanto autorizzato dalla legge. La segnalazione in buona fede di errori o vulnerabilità a info@matchwine.it non costituisce di per sé abuso.</p>
+            <p>Le immagini, i testi e gli altri materiali forniti dall'utente devono essere nella sua legittima disponibilità. Il Titolare è autorizzato a elaborarli nella misura necessaria a erogare le funzioni richieste e a rispettare gli obblighi di legge, senza acquisirne per ciò solo la proprietà. L'utente è invitato a non inviare informazioni riservate, dati sensibili o immagini di terzi non necessarie alla richiesta. I trattamenti sono descritti nella Privacy Policy.</p>
+            <h2>14. Quiz, punteggi e classifiche</h2>
+            <p>Il quiz è una funzione ludica e divulgativa. Punteggi, livelli e denominazioni dei gradi non costituiscono certificazioni professionali, titoli abilitanti o crediti monetari. La partecipazione è facoltativa; l'informativa e l'avviso mostrato prima della partecipazione spiegano la visibilità del nome abbreviato e del punteggio. Il Titolare può rettificare risultati erronei e annullare punteggi dimostrati irregolari, con misure proporzionate e possibilità di chiedere verifica. I diritti relativi ai dati personali rimangono esercitabili secondo la Privacy Policy.</p>
+            <h2>15. Sospensione, frodi e contestazioni</h2>
+            <p>In presenza di indizi concreti di compromissione dell'account, abuso, frode o violazione sostanziale delle condizioni, il Titolare può limitare le funzionalità interessate o sospendere temporaneamente l'accesso nella misura necessaria. Nei casi urgenti può intervenire subito per prevenire danni; comunica, appena possibile e salvo impedimenti di legge o sicurezza, i motivi della misura e il canale di contestazione. L'utente può chiedere una revisione a info@matchwine.it. Le violazioni gravi o reiterate possono giustificare la cessazione del rapporto nel rispetto della legge.</p>
+            <p>Il Titolare può correggere crediti duplicati, attribuiti indebitamente o connessi a pagamenti annullati, rimborsati o definitivamente risultati fraudolenti, tenendo conto dei crediti effettivamente spettanti. Una contestazione di pagamento o un chargeback legittimo non costituisce automaticamente frode. Le verifiche non comportano confisca indiscriminata dei crediti acquistati lecitamente né una rinuncia ai diritti del consumatore. In caso di risoluzione del rapporto, le conseguenze economiche sono determinate secondo legge e contratto, senza addebiti arbitrari o penali non previste.</p>
+            <h3>15.1 Diritti e prerogative del Titolare</h3>
+            <p>Il Titolare ha diritto di proteggere il proprio patrimonio, i segni distintivi, il software e la sicurezza del servizio. In presenza di anomalie o elementi concreti di abuso può effettuare verifiche pertinenti, applicare limiti tecnici ragionevoli e non discriminatori, bloccare richieste automatizzate abusive, isolare le operazioni sospette e adottare le misure di cui alla presente sezione. Le misure sono commisurate al rischio e riesaminate quando ne cessano i presupposti; non comportano la perdita automatica di crediti legittimamente acquistati.</p>
+            <p>Il Titolare può documentare le violazioni, conservare le evidenze necessarie nei limiti della Privacy Policy e della legge, richiedere la cessazione delle condotte illecite, ottenere la restituzione di utilità indebitamente conseguite e agire per il risarcimento dei danni patrimoniali e non patrimoniali effettivamente risarcibili, provati e causalmente riconducibili a condotte imputabili all'utente. Possono rientrare nel danno risarcibile, ove ne ricorrano i presupposti, i costi ragionevoli e documentati sostenuti per contenere e rimediare agli abusi. Non sono previste penali automatiche, addebiti unilaterali non autorizzati o inversioni dell'onere della prova a danno del consumatore.</p>
+            <p>Il Titolare può rivolgersi alle autorità competenti e avvalersi dei rimedi cautelari e giudiziari previsti dalla legge. Restano impregiudicati il diritto di critica, le recensioni lecite, le segnalazioni in buona fede, le contestazioni legittime e l'esercizio dei diritti dell'utente. Le informazioni relative a vulnerabilità possono essere comunicate a info@matchwine.it evitando di accedere indebitamente a dati altrui o di compromettere il servizio.</p>
+            <h2>16. Disponibilità, aggiornamenti e garanzia legale</h2>
+            <p>Il Titolare adotta misure ragionevoli per assicurare sicurezza, continuità, funzionalità e manutenzione del servizio, inclusi gli aggiornamenti di sicurezza e conformità dovuti. Interventi tecnici, manutenzione, guasti e indisponibilità dei fornitori possono causare interruzioni; quando ragionevolmente possibile, le interruzioni programmate vengono comunicate. Il ricorso a fornitori esterni non esonera il Titolare dai suoi obblighi contrattuali.</p>
+            <p>Ai consumatori si applica la garanzia legale di conformità dei servizi e contenuti digitali di cui agli articoli 135-octies e seguenti del Codice del Consumo, secondo la natura e la durata della fornitura. In caso di mancata fornitura o difetto di conformità sono disponibili i rimedi previsti dalla legge, inclusi ripristino senza costi, riduzione proporzionale del prezzo o risoluzione e rimborso quando ne sussistono i presupposti. Le richieste possono essere inviate ai recapiti della sezione 1.</p>
+            <p>Il Titolare può aggiornare il servizio per ragioni di sicurezza, adeguamento normativo, compatibilità, correzione di errori o miglioramento funzionale. Le modifiche che eccedono quanto necessario a mantenerne la conformità, quando ricadono nell'articolo 135-vicies semel, sono effettuate solo alle condizioni di legge, senza costi aggiuntivi e con adeguata informazione. Se incidono negativamente sull'accesso o sull'uso in modo non trascurabile, il consumatore riceve, nei casi previsti, comunicazione anticipata su supporto durevole e può risolvere gratuitamente il contratto entro 30 giorni secondo i presupposti di legge, salvo le eccezioni applicabili.</p>
+            <h2>17. Responsabilità e forza maggiore</h2>
+            <p>MatchWine non promette risultati enogastronomici oggettivamente perfetti, infallibilità dell'AI, assenza assoluta di interruzioni o compatibilità con qualsiasi dispositivo. Il Titolare risponde degli inadempimenti e dei danni secondo la legge; la responsabilità per fatti imputabili all'utente o a eventi estranei al ragionevole controllo del Titolare è valutata secondo i criteri legali di imputabilità, causalità e concorso del danneggiato. Eventi di forza maggiore possono giustificare ritardi o sospensioni nella misura e per il tempo in cui impediscono la prestazione, ferma la disciplina dei rimedi dovuti.</p>
+            <p>Nessuna clausola esclude o limita la responsabilità per dolo o colpa grave, morte o danni alla persona imputabili al Titolare, violazione di obblighi inderogabili, difetti di conformità o altri casi in cui la limitazione non è consentita. Le avvertenze sui risultati AI non eliminano la responsabilità per una prestazione non conforme.</p>
+            <p>L'utente è responsabile, secondo le regole ordinarie di legge, delle proprie condotte illecite o inadempimenti imputabili, inclusi l'uso non autorizzato di account o materiali altrui, la diffusione illecita di contenuti e la manipolazione dei sistemi. Le decisioni autonome di acquisto, preparazione o consumo di alimenti e bevande devono tenere conto delle avvertenze di cui agli articoli 4 e 5. Nel determinare l'eventuale responsabilità delle parti si applicano i criteri legali di causalità, imputabilità e concorso del danneggiato, senza presunzioni di colpa dell'utente né esoneri automatici del Titolare. Non è previsto un obbligo generalizzato di manleva a carico del consumatore.</p>
+            <h2>18. Proprietà intellettuale e condivisione</h2>
+            <p>Il software, la grafica, i testi editoriali, i segni distintivi e gli altri elementi di MatchWine sono tutelati nella misura prevista dalla legge e appartengono al Titolare o ai rispettivi aventi diritto. L'utente riceve un'autorizzazione non esclusiva, personale e non trasferibile all'uso del servizio secondo i presenti Termini. Sono vietati la riproduzione sistematica, la distribuzione commerciale e lo sfruttamento non autorizzato dei materiali protetti, salvi gli usi legittimi e le eccezioni di legge, comprese quelle previste per il software e l'estrazione di testo e dati ove applicabili.</p>
+            <p>È consentita la condivisione personale e non commerciale delle schede degli abbinamenti, anche pubblicamente sui propri profili social, tramite le funzioni previste dall'app o dopo il salvataggio dell'immagine. La scheda è generata nel browser e può essere salvata o condivisa, a scelta dell'utente, tramite applicazioni compatibili come WhatsApp, Instagram, Facebook, email o altri servizi disponibili sul dispositivo. MatchWine non pubblica automaticamente sui profili social. La disponibilità delle destinazioni dipende dal dispositivo e dalle applicazioni installate. I contenuti generati automaticamente possono non essere esclusivi e non sono necessariamente protetti da diritto d'autore; il Titolare non rivendica diritti esclusivi inesistenti sui risultati. I marchi dei fornitori e dei produttori eventualmente menzionati appartengono ai rispettivi titolari; la menzione non implica una collaborazione commerciale.</p>
+            <p>L'autorizzazione alla condivisione personale comprende la riproduzione dei segni distintivi MatchWine presenti nella scheda originale, limitatamente a tale finalità. Non autorizza a presentarsi come rappresentante del Titolare, a suggerire falsamente una sponsorizzazione o approvazione commerciale, a falsificare l'attribuzione dei risultati o a utilizzare materiali protetti per rivendere il servizio o per campagne commerciali non autorizzate. Restano salvi gli usi legittimi, le eccezioni di legge e le recensioni e critiche lecite.</p>
+            <p>L'utente sceglie i destinatari, il contenuto e la visibilità della condivisione ed è tenuto a rispettare la legge, i diritti di terzi e le regole della piattaforma selezionata. Prima di pubblicare deve verificare la scheda, tenendo conto della possibile inesattezza dei contenuti AI, ed evitare la diffusione illecita di dati personali di terzi. L'utente deve astenersi da messaggi che falsamente attribuiscano a MatchWine certificazioni o garanzie di qualità, sicurezza o attendibilità dei vini e da usi promozionali illeciti rivolti ai minori. L'eventuale modifica della scheda non deve creare false attribuzioni al Titolare.</p>
+            <p>Dopo la consegna del file all'applicazione selezionata, la pubblicazione, l'ulteriore diffusione e la rimozione sono regolate anche dalle condizioni del servizio esterno. Il Titolare non controlla le pubblicazioni effettuate autonomamente dall'utente né può garantirne la cancellazione presso terzi. Restano ferme le responsabilità del Titolare per la propria funzione di condivisione e gli obblighi di legge. I trattamenti di dati sono illustrati nella Privacy Policy e nella Cookie Policy.</p>
+            <h2>19. Servizi esterni e future affiliazioni</h2>
+            <p>Il servizio può utilizzare infrastrutture, sistemi di autenticazione, elaborazione AI e pagamenti gestiti da terzi. Il Titolare rimane responsabile delle prestazioni a proprio carico. Eventuali collegamenti verso siti esterni sono soggetti alle condizioni dei rispettivi gestori.</p>
+            <p>In futuro MatchWine potrà introdurre link a rivenditori e piattaforme enologiche, anche nell'ambito di accordi di affiliazione con compensi o commissioni. Prima dell'attivazione, la natura commerciale dei collegamenti sarà resa riconoscibile e saranno fornite le informazioni pertinenti su eventuali influenze commerciali sui suggerimenti. Il motore degli abbinamenti sarà mantenuto distinto dagli accordi commerciali; eventuali contenuti sponsorizzati saranno identificati come tali. Quando il contratto di vendita di una bottiglia viene concluso direttamente con un rivenditore esterno, quest'ultimo è responsabile delle obbligazioni di vendita di sua competenza, incluse spedizione, garanzie, resi e verifiche anagrafiche dovute. Restano ferme le responsabilità proprie di MatchWine. Le informative sui dati e le preferenze di consenso saranno adeguate prima dell'introduzione di nuovi trattamenti o strumenti soggetti a consenso.</p>
+            <h2>20. Chiusura dell'account e cessazione del servizio</h2>
+            <p>L'utente può chiedere la chiusura dell'account in qualsiasi momento. Prima della cancellazione deve essere informato delle conseguenze sul profilo, sui preferiti e sui crediti residui. La chiusura volontaria, dopo il termine di recesso, non dà diritto a un rimborso volontario dei crediti inutilizzati; rimangono integri i rimborsi dovuti per legge e il diritto di recesso ancora esercitabile. La cancellazione dell'account non può essere utilizzata per impedire l'esercizio dei diritti del consumatore o dell'interessato. Gli obblighi di conservazione dei dati e le modalità di cancellazione sono descritti nella Privacy Policy.</p>
+            <p>Se il Titolare decide di cessare definitivamente il servizio, informa gli utenti interessati con congruo preavviso ove possibile, consente la fruizione dei crediti nel periodo residuo ragionevolmente disponibile e rimborsa il valore pagato dei crediti acquistati ancora non fruibili alla cessazione, secondo il prezzo originario e senza pregiudizio per ulteriori rimedi di legge. I bonus gratuiti non danno luogo a rimborsi monetari.</p>
+            <h2>21. Modifiche dei Termini</h2>
+            <p>Il Titolare può aggiornare i Termini per adeguamenti normativi, evoluzione del servizio o ragioni oggettive indicate nella comunicazione. La nuova versione riporta la data di aggiornamento ed è resa accessibile. Le modifiche non incidono retroattivamente sui contratti conclusi né privano l'utente di diritti già acquisiti; per variazioni che richiedono accordo o nuova accettazione viene acquisita la relativa dichiarazione. Le modifiche dei servizi digitali restano soggette alla sezione 16. Non è attribuita al Titolare una facoltà indiscriminata di cambiare unilateralmente il contratto.</p>
+            <h2>22. Reclami, legge applicabile e controversie</h2>
+            <p>Per assistenza, reclami, contestazioni e segnalazioni: info@matchwine.it oppure i recapiti della sezione 1. L'utente è invitato a indicare le informazioni necessarie per identificare la richiesta, senza comunicare password o dati completi della carta. Il Titolare cerca una soluzione entro tempi ragionevoli; l'eventuale reclamo non preclude le azioni e i rimedi previsti dalla legge. Se una controversia non viene risolta direttamente, il Titolare fornisce le informazioni sugli organismi ADR e sull'eventuale partecipazione alle procedure nei casi previsti dalla legge.</p>
+            <p>Si applica la legge italiana, fatte salve le norme imperative di tutela eventualmente applicabili al consumatore nel suo Paese di residenza abituale. Per le controversie con consumatori resta competente il giudice del luogo di residenza o domicilio del consumatore secondo le disposizioni inderogabili applicabili. Per altri utenti valgono le ordinarie regole sulla competenza. L'eventuale invalidità di una clausola non rende automaticamente invalido l'intero contratto, che resta efficace nei limiti consentiti dalla legge. Nessuna disposizione impone al consumatore la rinuncia preventiva a tutele inderogabili.</p>
+            <h2>Appendice – Modulo tipo di recesso</h2>
+            <p>Compilare e inviare questo modulo soltanto se si desidera recedere dal contratto, anche all'indirizzo info@matchwine.it. È possibile utilizzare in alternativa qualsiasi dichiarazione inequivocabile o la funzione di recesso online.</p>
+            <p>Destinatario: Alessandro Bonin – MatchWine, Via XI Febbraio 8, 20015 Parabiago (MI), Italia; info@matchwine.it.</p>
+            <p>Con la presente notifico/notifichiamo il recesso dal mio/nostro contratto relativo alla prestazione del seguente servizio:</p>
+            <ul>
+            <li>Servizio/pacchetto acquistato e riferimento ordine, se disponibile: __________________</li>
+            <li>Ordinato il: __________________</li>
+            <li>Nome del/dei consumatore/i: __________________</li>
+            <li>Indirizzo del/dei consumatore/i: __________________</li>
+            <li>Firma del/dei consumatore/i (solo se inviato su carta): __________________</li>
+            <li>Data: __________________</li>
+            </ul>
+            <p>Per informazioni sul trattamento dei dati, consulta la <a href="#privacy" onclick="openPrivacyPolicy(); return false;">Privacy Policy</a> e la <a href="#cookie-policy" onclick="openCookiePolicy(); return false;">Cookie Policy</a>.</p>
+            <div class="mt-10 pt-5 border-t border-[#e8d9bd] text-center"><p class="privacy-meta">MatchWine · Termini e Condizioni</p><button type="button" class="privacy-back mt-3" onclick="closeTermsPage()"><i data-lucide="arrow-left" class="w-4 h-4"></i><span>Torna a MatchWine</span></button></div>
+        </article>
+    </div>
+</section>
+
 <script>
-function openPrivacyPolicy() {
-    const page = document.getElementById('privacyPage');
-    if (!page) return;
-    page.classList.add('is-open');
-    page.setAttribute('aria-hidden', 'false');
-    page.scrollTop = 0;
+// Navigazione comune dei documenti legali; non interferisce con i flussi OAuth.
+const mwLegalPages = { privacyPage: '#privacy', cookiePolicyPage: '#cookie-policy', termsPage: '#terms' };
+let mwLegalActive = null;
+let mwLegalReturnFocus = null;
+let mwLegalPreviousOverflow = '';
+let mwLegalInertState = [];
+function openMwLegalPage(id) {
+    const page = document.getElementById(id);
+    if (!page || !Object.prototype.hasOwnProperty.call(mwLegalPages, id)) return;
+    if (!mwLegalActive) {
+        mwLegalReturnFocus = document.activeElement;
+        mwLegalPreviousOverflow = document.body.style.overflow;
+        mwLegalInertState = Array.from(document.body.children)
+            .filter(el => !Object.prototype.hasOwnProperty.call(mwLegalPages, el.id) && !['SCRIPT','STYLE','LINK','TEMPLATE'].includes(el.tagName))
+            .map(el => [el, el.inert]);
+        mwLegalInertState.forEach(([el]) => { el.inert = true; });
+    }
+    Object.keys(mwLegalPages).forEach(key => {
+        const el = document.getElementById(key);
+        if (!el) return;
+        const active = key === id;
+        el.classList.toggle('is-open', active);
+        el.setAttribute('aria-hidden', active ? 'false' : 'true');
+    });
+    mwLegalActive = id;
     document.body.style.overflow = 'hidden';
+    page.scrollTop = 0;
     if (window.lucide) window.lucide.createIcons();
-    history.replaceState(null, '', '#privacy');
+    const back = page.querySelector('.privacy-back');
+    if (back) back.focus({preventScroll:true});
+    history.replaceState(null, '', mwLegalPages[id]);
 }
-function closePrivacyPolicy() {
-    const page = document.getElementById('privacyPage');
+function closeMwLegalPage(id) {
+    if (mwLegalActive !== id) return;
+    const page = document.getElementById(id);
     if (!page) return;
     page.classList.remove('is-open');
-    page.setAttribute('aria-hidden', 'true');
-    document.body.style.overflow = '';
-    if (location.hash === '#privacy') history.replaceState(null, '', location.pathname + location.search);
+    page.setAttribute('aria-hidden','true');
+    mwLegalActive = null;
+    document.body.style.overflow = mwLegalPreviousOverflow;
+    mwLegalInertState.forEach(([el, wasInert]) => { el.inert = wasInert; });
+    mwLegalInertState = [];
+    if (location.hash === mwLegalPages[id]) history.replaceState(null, '', location.pathname + location.search);
+    if (mwLegalReturnFocus && mwLegalReturnFocus.isConnected) mwLegalReturnFocus.focus({preventScroll:true});
+    mwLegalReturnFocus = null;
 }
+function openPrivacyPolicy() { openMwLegalPage('privacyPage'); }
+function closePrivacyPolicy() { closeMwLegalPage('privacyPage'); }
+function openCookiePolicy() { openMwLegalPage('cookiePolicyPage'); }
+function closeCookiePolicy() { closeMwLegalPage('cookiePolicyPage'); }
+function openTermsPage() { openMwLegalPage('termsPage'); }
+function closeTermsPage() { closeMwLegalPage('termsPage'); }
 window.addEventListener('keydown', function(event) {
-    if (event.key === 'Escape') closePrivacyPolicy();
+    if (!mwLegalActive) return;
+    if (event.key === 'Escape') { event.preventDefault(); closeMwLegalPage(mwLegalActive); }
+    if (event.key === 'Tab') {
+        const page = document.getElementById(mwLegalActive);
+        const items = Array.from(page.querySelectorAll('a[href],button:not([disabled]),[tabindex="0"]')).filter(el => el.getClientRects().length);
+        if (!items.length) return;
+        const first = items[0], last = items[items.length-1];
+        if (event.shiftKey && (document.activeElement === first || !page.contains(document.activeElement))) { event.preventDefault(); last.focus(); }
+        else if (!event.shiftKey && (document.activeElement === last || !page.contains(document.activeElement))) { event.preventDefault(); first.focus(); }
+    }
 });
+// Supporto ai link diretti ai soli documenti legali, senza modificare hash di autenticazione.
+const mwInitialLegal = Object.keys(mwLegalPages).find(id => mwLegalPages[id] === location.hash);
+if (mwInitialLegal) openMwLegalPage(mwInitialLegal);
 </script>
 
 <dialog id="mwNoticeDialog" aria-labelledby="mwNoticeTitle" aria-describedby="mwNoticeMessage">
