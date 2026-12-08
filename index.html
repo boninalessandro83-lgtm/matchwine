@@ -177,13 +177,14 @@
         }
     
 
-        /* Footer legale: in fondo alla home e dopo i risultati. */
-        #privacySection { width:100%; flex-shrink:0; margin-top:auto !important; padding:12px 12px 12px; text-align:center; }
-        #privacySection .mw-legal-copy { color:#520d1a; font-size:11px; font-weight:500; margin:0 0 2px; }
-        #privacySection .mw-legal-brand { color:#716a65; font-size:11px; line-height:1.45; margin:0 0 5px; }
+        /* Footer legale compatto: home e risultati. */
+        #privacySection { width:100%; flex-shrink:0; margin-top:auto !important; padding:3px 12px max(5px, env(safe-area-inset-bottom)); text-align:center; }
+        #privacySection::before { content:""; display:block; width:76%; height:1px; margin:0 auto 5px; background:rgba(197,160,89,.35); }
+        #privacySection .mw-legal-copy { color:#520d1a; font-size:10px; line-height:1.35; font-weight:500; margin:0 0 1px; }
+        #privacySection .mw-legal-brand { color:#716a65; font-size:10px; line-height:1.35; margin:0 0 2px; }
         #privacySection .mw-legal-brand strong { color:#520d1a; font-weight:600; }
-        #privacySection .mw-legal-responsible { display:flex; align-items:center; justify-content:center; gap:6px; color:#716a65; font-size:11px; line-height:1.4; margin:0 0 4px; }
-        #privacySection .mw-age-mark { display:inline-flex; align-items:center; justify-content:center; width:24px; height:24px; flex:none; border:1.4px solid #520d1a; border-radius:50%; color:#520d1a; font-size:9px; font-weight:700; }
+        #privacySection .mw-legal-responsible { display:flex; align-items:center; justify-content:center; gap:5px; color:#716a65; font-size:10px; line-height:1.3; margin:0 0 1px; }
+        #privacySection .mw-age-mark { display:inline-flex; align-items:center; justify-content:center; width:19px; height:19px; flex:none; border:1px solid #520d1a; border-radius:50%; color:#520d1a; font-size:8px; font-weight:700; }
         .mw-ai-disclaimer { display:flex; align-items:flex-start; gap:7px; color:#625a54; font-size:11px; line-height:1.5; padding:9px 10px; background:#fffdf8; border:1px solid #e8d9bd; border-radius:10px; }
         .mw-ai-disclaimer svg { flex:none; width:15px; height:15px; margin-top:1px; color:#a37f37; }
         #termsPage .mw-terms-prelaunch { padding:12px 14px; border:1px solid #e8d9bd; border-radius:12px; background:#fdfbf7; color:#514640; font-size:13px; line-height:1.6; margin-bottom:18px; }
@@ -191,12 +192,21 @@
         #termsPage table { width:100%; border-collapse:collapse; font-size:13px; }
         #termsPage th, #termsPage td { text-align:left; padding:9px 10px; border-bottom:1px solid #e8d9bd; }
         #termsPage th { color:#520d1a; background:#fdfbf7; font-weight:600; }
-        #privacySection .mw-legal-links { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:4px 8px; }
-        #privacySection .mw-legal-links a { color:#8c6d33; font-size:11px; line-height:1.5; text-decoration:underline; text-underline-offset:3px; white-space:nowrap; padding:4px 0; }
+        #privacySection .mw-legal-links { display:grid; grid-template-columns:repeat(2,max-content); align-items:center; justify-content:center; column-gap:14px; row-gap:0; }
+        #privacySection .mw-legal-links a { display:flex; align-items:center; justify-content:center; min-height:24px; color:#8c6d33; font-size:10px; line-height:1.3; text-decoration:underline; text-underline-offset:2px; white-space:nowrap; padding:2px 3px; }
         #privacySection .mw-legal-links a:hover { color:#520d1a; }
         #privacySection .mw-legal-links a:focus-visible { outline:2px solid #a37f37; outline-offset:3px; border-radius:3px; }
-        #privacySection .mw-legal-separator { color:#a37f37; font-size:11px; }
-        @media(max-width:340px) { #privacySection .mw-legal-links { gap:3px 5px; } #privacySection .mw-legal-links a { font-size:10px; } }
+        @media(max-width:340px) { #privacySection .mw-legal-links { column-gap:8px; } }
+        /* Solo nella home mobile con pergamena visibile: elimina lo spazio elastico prima del footer. */
+        @media(max-width:640px) {
+            body > main:has(#welcomeState:not(.hidden)):has(#triviaWidgetContainer:not(.hidden)):has(#triviaContentBox.hidden):has(#leaderboardContentBox.hidden):has(#resultsContainer.hidden):has(#loadingState.hidden) {
+                flex-grow:0;
+                padding-bottom:0 !important;
+            }
+            body > main:has(#welcomeState:not(.hidden)):has(#triviaWidgetContainer:not(.hidden)):has(#triviaContentBox.hidden):has(#leaderboardContentBox.hidden):has(#resultsContainer.hidden):has(#loadingState.hidden) + #privacySection {
+                margin-top:0 !important;
+            }
+        }
         main:has(#welcomeState:not(.hidden)) #welcomeState {
             margin-top: 0 !important;
         }
@@ -279,7 +289,7 @@
         /* MatchWine - condivisione social */
         .mw-social-share {position:absolute;top:14px;left:14px;z-index:3;width:34px;height:34px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:#faf5ec;color:#520d1a;border:1px solid #dcd0bc;box-shadow:0 2px 8px #0002;cursor:pointer}
         .mw-social-share:hover {background:#f1e5d3}
-        .mw-social-overlay {position:fixed;inset:0;z-index:99999;background:#170b10cc;display:flex;align-items:center;justify-content:center;padding:12px;overflow:auto}
+        .mw-social-overlay {position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:12px;overflow:auto}
         .mw-social-dialog {position:relative;width:min(100%,480px);max-height:calc(100dvh - 24px);overflow:auto;background:#faf5ec;border:2px solid #a37f37;border-radius:20px;padding:20px;text-align:center;color:#520d1a}
         .mw-social-dialog h3 {font:bold 23px Georgia,serif;margin:4px 30px 8px}
         .mw-social-status {font:13px Georgia,serif;margin:8px 0 12px}
@@ -292,7 +302,7 @@
 
 
         /* Anteprima social MatchWine — mobile-first, controlli esterni al PNG */
-        .mw-social-overlay {background:rgba(26,9,16,.82);padding:12px;overscroll-behavior:contain}
+        .mw-social-overlay {padding:12px;overscroll-behavior:contain}
         .mw-social-dialog {width:min(100%,510px);background:#fff;border:1px solid #c8a258;border-radius:22px;padding:16px;box-shadow:0 22px 70px #16080b88}
         .mw-social-dialog h3 {font:bold 21px Georgia,serif;margin:2px 30px 10px;color:#570b1c}
         .mw-social-status {font:12px Georgia,serif;margin:5px 0 9px;color:#826d62}
@@ -353,7 +363,7 @@
 <style>
 #triviaOptionsList:has(button) + #triviaPrivacyNotice { display:block !important; }
 #mwNoticeDialog { width:min(calc(100% - 32px),380px); max-height:85dvh; margin:auto; padding:24px; border:1px solid #c5a059; border-radius:24px; background:#fffdf8; color:#520d1a; box-shadow:0 20px 60px #33060f44; text-align:center; }
-#mwNoticeDialog::backdrop { background:#22030999; backdrop-filter:blur(3px); }
+#mwNoticeDialog::backdrop { background:rgba(0,0,0,.25); -webkit-backdrop-filter:blur(3px); backdrop-filter:blur(3px); }
 #mwNoticeDialog p { white-space:pre-wrap; overflow-wrap:anywhere; font-size:14px; line-height:1.6; margin:12px 0 20px; }
 </style>
 <style id="mwCookieConsentStyles">
@@ -368,6 +378,14 @@
     #mwCookieConsent .mw-cookie-choice:hover { background:#33060f; }
     #mwCookieConsent .mw-cookie-x { position:absolute; top:7px; right:8px; width:36px; height:36px; font-size:24px; line-height:1; border:0; border-radius:8px; background:transparent; color:#520d1a; cursor:pointer; }
     #mwCookieConsent :is(button,a):focus-visible { outline:2px solid #a37f37; outline-offset:3px; }
+</style>
+<style id="mwModalBackdropStyles">
+    /* Sfondo modali: neutro, uniforme e leggermente sfocato. */
+    .mw-modal-backdrop, .mw-social-overlay {
+        background: rgba(0, 0, 0, .25);
+        -webkit-backdrop-filter: blur(3px);
+        backdrop-filter: blur(3px);
+    }
 </style>
 </head>
 <body class="bg-[#faf7f2] text-stone-900 max-w-md mx-auto font-sans antialiased shadow-2xl relative min-h-screen flex flex-col page-container">
@@ -446,6 +464,7 @@
             </div>
 
             <div class="space-y-2 pt-2 border-t border-stone-100">
+                 <button type="button" onclick="mwOpenPurchases()" class="w-full flex items-center justify-center gap-2 py-2 rounded-xl border border-[#E8D8B5] bg-[#FCFAF5] text-[#650F25] font-serif italic text-xs tracking-wide hover:bg-[#F7F0E2] transition-all cursor-pointer"><span>I MIEI ACQUISTI</span></button>
                 <button onclick="executeLogout()" class="w-full bg-[#520d1a] hover:bg-[#33060f] text-white font-serif italic text-xs py-2.5 rounded-xl shadow-xs transition-all uppercase tracking-wider cursor-pointer text-center">
                     Disconnetti account
                 </button>
@@ -499,7 +518,7 @@
         </div>
        
         <!-- 1. PAYWALL GENERALE (Quello dello screenshot con Google e tasto bordeaux) -->
-        <div id="paywallModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-950/60 backdrop-blur-xs animate-in fade-in duration-200">
+        <div id="paywallModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 mw-modal-backdrop animate-in fade-in duration-200">
             <div class="w-full max-w-sm bg-white rounded-3xl p-6 border border-stone-200 space-y-5 text-center shadow-2xl animate-in zoom-in-95 duration-200 relative overflow-hidden">
                 <button onclick="closePaywall()" class="absolute top-4 right-4 text-stone-400 hover:text-stone-800 p-1.5 rounded-full hover:bg-stone-100 transition-colors cursor-pointer">
                     <i data-lucide="x" class="w-5 h-5"></i>
@@ -535,7 +554,7 @@
         </div>
 
         <!-- 2. LA CARD CON I 4 PIANI DI PAGAMENTO -->
-        <div id="plansModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-950/60 backdrop-blur-xs animate-in fade-in duration-200">
+        <div id="plansModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 mw-modal-backdrop animate-in fade-in duration-200">
             <div class="w-full max-w-sm bg-[#fcfbfa] rounded-3xl p-6 border border-[#d4af37]/60 shadow-2xl space-y-4 text-left relative scale-100 transition-all">
                 <button onclick="closePlansModal()" class="absolute top-4 right-4 text-stone-400 hover:text-stone-800 p-1.5 rounded-full hover:bg-stone-200/60 transition-colors cursor-pointer">
                     <i data-lucide="x" class="w-5 h-5"></i>
@@ -669,7 +688,7 @@
         </section>
 
         <!-- Menu foto vino: visibile solo dopo il tocco sulla fotocamera -->
-        <div id="winePhotoMenu" class="hidden fixed inset-0 z-[100] bg-stone-950/50 backdrop-blur-[2px] items-center justify-center p-5" onclick="if(event.target === this) closeWinePhotoMenu()" role="dialog" aria-modal="true" aria-labelledby="winePhotoMenuTitle">
+        <div id="winePhotoMenu" class="hidden fixed inset-0 z-[100] mw-modal-backdrop items-center justify-center p-5" onclick="if(event.target === this) closeWinePhotoMenu()" role="dialog" aria-modal="true" aria-labelledby="winePhotoMenuTitle">
             <div class="w-full max-w-sm bg-[#fdfbf7] rounded-[1.5rem] border border-[#d4af37]/60 shadow-2xl p-5 space-y-3">
                 <div class="flex items-start justify-between gap-3">
                     <div>
@@ -833,7 +852,7 @@
 
 
 <!-- MODALE ABOUT MATCHWINE (CAROSELLO A SCORRIMENTO - SUDDIVISIONE DEFINITIVA) -->
-<div id="aboutModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-950/60 backdrop-blur-xs animate-in fade-in duration-200">
+<div id="aboutModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 mw-modal-backdrop animate-in fade-in duration-200">
     <div class="relative w-full max-w-[340px] bg-[#fcfbfa] rounded-[2rem] border border-[#d4af37]/60 shadow-2xl overflow-hidden flex flex-col max-h-[calc(100dvh-32px)]">
         
         <!-- Intestazione Fissa -->
@@ -1158,15 +1177,12 @@
     <!-- FOOTER LEGALE MATCHWINE -->
     <footer id="privacySection">
         <p class="mw-legal-copy">© 2026 MatchWine</p>
-        <p class="mw-legal-brand">Un progetto di <strong>AiB StudioLab</strong></p>
+        <p class="mw-legal-brand">Un progetto di <strong>AiB Opus Digitalis</strong></p>
         <p class="mw-legal-responsible"><span class="mw-age-mark" aria-label="Riservato ai maggiorenni">18+</span><span>Bevi responsabilmente.</span></p>
         <nav class="mw-legal-links" aria-label="Documenti legali">
             <a href="#privacy" onclick="openPrivacyPolicy(); return false;">Privacy Policy</a>
-            <span class="mw-legal-separator" aria-hidden="true">·</span>
             <a href="#cookie-policy" onclick="openCookiePolicy(); return false;">Cookie Policy</a>
-            <span class="mw-legal-separator" aria-hidden="true">·</span>
             <a href="#terms" onclick="openTermsPage(); return false;">Termini e Condizioni</a>
-            <span class="mw-legal-separator" aria-hidden="true">·</span>
             <a href="#cookie-preferences" id="mwCookiePreferencesLink" onclick="mwOpenCookiePreferences(); return false;">Preferenze cookie</a>
         </nav>
     </footer>
@@ -1576,7 +1592,7 @@ async function confirmAccountDeletion() {
                         );
 
                         if (creditsLabel) {
-                            creditsLabel.innerText = isUserPremium ? "Premium" : `${profile.credits_remaining} Crediti`;
+                            await mwRefreshAvailableCredits(user);
                         }
                         if (levelLabel) {
                             levelLabel.innerText = `Grado: ${profile.sommelier_level || 'Apprendista'}`;
@@ -2526,7 +2542,7 @@ if (welcomeDescEl) {
                 const creditsLabel = document.getElementById('creditsCount');
                 const isPrem = (updatedProfile.plan === 'monthly' || updatedProfile.plan === 'premium' || updatedProfile.plan === 'pro') && updatedProfile.is_active_subscription === true;
                 if (creditsLabel) {
-                    creditsLabel.innerText = isPrem ? "Premium" : `${updatedProfile.credits_remaining} Crediti`;
+                    await mwRefreshAvailableCredits(currentUser);
                 }
             }
         }
@@ -2605,6 +2621,37 @@ if (welcomeDescEl) {
             if (index < 1 || index > maxPage || readerPageIndex === index) return;
             readerPageIndex = index;
             renderReaderPage();
+        }
+
+        // Tipologia testuale delle sole schede vino nell'app. Nessuna chiamata API.
+        function mwWineTypeLabel(data, mode, page, dark = false) {
+            const d = data || {};
+            const prefix = ['standard', 'plus', 'prestige', 'sommelier'][page - 1];
+            const candidates = mode === 'dish'
+                ? (prefix ? [d[`${prefix}_wine_category`], d[`${prefix}_categoria_vino`], d[`${prefix}_wine`]?.categoria_vino, d[`${prefix}_wine`]?.category] : [])
+                : [d.wine_card_type, d.categoria_vino, d.wine_category, d.wine_type_category, d.wine?.categoria_vino];
+            const types = {
+                rosso: ['Vino rosso', '#781c35'],
+                bianco: ['Vino bianco', '#e8d486'],
+                rosato: ['Vino rosato', '#dfa0ab'],
+                spumante: ['Spumante', '#edda9c'],
+                spumante_rose: ['Spumante rosé', '#dca0a8'],
+                ambrato: ['Vino ambrato', '#cb863d']
+            };
+            for (const candidate of candidates) {
+                if (typeof candidate !== 'string') continue;
+                let key = candidate.trim().toLowerCase().normalize('NFD')
+                    .replace(/[\u0300-\u036f]/g, '').replace(/[\s-]+/g, '_');
+                if (/^(?:rose|rosa|rosato|vino_rosato|vino_rose|cerasuolo|chiaretto)$/.test(key)) key = 'rosato';
+                else if (/^(?:spumante|sparkling|bollicine|metodo_classico|champagne|franciacorta|trentodoc|prosecco)_(?:rose|rosato|rosa)$/.test(key) || /^(?:rose|rosato|rosa)_(?:spumante|sparkling|bollicine|metodo_classico)$/.test(key)) key = 'spumante_rose';
+                else if (/^vino_(?:rosso|bianco|ambrato)$/.test(key)) key = key.slice(5);
+                else if (/^(?:spumante_bianco|sparkling|bollicine)$/.test(key)) key = 'spumante';
+                if (!Object.prototype.hasOwnProperty.call(types, key)) continue;
+                const [label, color] = types[key];
+                return `<div class="flex items-center gap-1.5 pt-1 text-[10px] sm:text-[11px] font-sans font-semibold uppercase tracking-wide ${dark ? 'text-gold-200' : 'text-[#520d1a]'}"><span aria-hidden="true" class="inline-block w-2.5 h-2.5 rounded-full shrink-0" style="background-color:${color};border:1px solid ${dark ? '#e6cc85' : '#b6a48a'};"></span><span>${label}</span></div>`;
+            }
+            // Dato storico mancante: non dedurre la tipologia dal nome, dal calice o dalla temperatura.
+            return '';
         }
 
         function renderReaderPage() {
@@ -2712,6 +2759,8 @@ if (welcomeDescEl) {
                                             ${parts.type || parts.winery}
                                         </h3>
 
+                                        ${mwWineTypeLabel(d, searchMode, readerPageIndex)}
+
                                         <!-- RIGA TECNICA: VITIGNO • REGIONE • GRADAZIONE -->
                                         ${technicalLine ? `
                                             <div class="pt-1">
@@ -2792,6 +2841,7 @@ if (welcomeDescEl) {
                                         <h3 class="font-serif font-semibold uppercase tracking-[0.035em] leading-snug ${String(parts.type || parts.winery).length > 30 ? 'text-[11px] sm:text-[12px]' : 'text-[13px] sm:text-[14px]'} text-stone-100">
                                             ${parts.type || parts.winery}
                                         </h3>
+                                        ${mwWineTypeLabel(d, searchMode, readerPageIndex, true)}
                                         ${technicalLine ? `
                                             <div class="pt-1">
                                                 <div class="text-[10px] sm:text-[11px] font-serif font-medium uppercase tracking-[0.015em] leading-relaxed text-stone-100">${technicalLine}</div>
@@ -2850,7 +2900,6 @@ if (welcomeDescEl) {
                         </div>
                         <div class="flex-1 space-y-2 min-w-0 flex flex-col justify-between">
                             <div>
-                                <span class="inline-flex px-2.5 py-0.5 rounded-full text-[8px] font-bold uppercase bg-[#faf5ec] border border-[#dcd0bc] mb-1" style="color: #a37f37;">ABBINAMENTO VERIFICATO</span>
                                 <h3 class="font-serif font-bold leading-tight tracking-wide text-sm sm:text-base uppercase" style="color: #520d1a;">
                                     ${capitalizeFirstLetter(cleanDishName)}
                                 </h3>
@@ -3094,6 +3143,7 @@ if (welcomeDescEl) {
                                 <h3 class="font-serif font-semibold uppercase tracking-[0.035em] leading-snug ${selectedWineParts.wine.length > 30 ? 'text-[11px] sm:text-[12px]' : 'text-[13px] sm:text-[14px]'} text-[#520d1a]">
                                     ${selectedWineParts.wine}
                                 </h3>
+                                ${mwWineTypeLabel(d, searchMode, readerPageIndex)}
                                 ${chosenTechnicalLine ? `
                                     <div class="pt-1">
                                         <div class="text-[11px] sm:text-xs font-serif font-bold tracking-wider uppercase" style="color: #520d1a;">${chosenTechnicalLine}</div>
@@ -3401,6 +3451,10 @@ function quickAskAiSommelier(promptText) {
 
         // Cliccando sui crediti in alto nell'header si apre direttamente la card con i 4 piani
         function handleCreditsClick() {
+            if (currentUser && mwCreditState.owner === currentUser.id && mwCreditState.pending > 0) {
+                mwOpenPurchases();
+                return;
+            }
             if (isUserPremium) {
                 const modal = document.getElementById('premiumStatusModal');
                 if (modal) {
@@ -3550,42 +3604,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         async function buyPlan(planType) {
-            if (!currentUser) {
-                showToast("Effettua l'accesso con Google per procedere con l'acquisto.");
-                loginWithGoogle();
-                return;
-            }
-
-            const validPlans = ['credits_10', 'credits_25', 'credits_100', 'credits_300'];
-            if (!validPlans.includes(planType)) {
-                showMatchWineNotice("Piano non valido.");
-                return;
-            }
-
-            try {
-                showToast("Connessione sicura al pagamento Stripe...");
-                const { data, error } = await supabaseClient.functions.invoke('create-checkout-session-live', {
-                    body: { plan: planType }
-                });
-
-                if (error) {
-                    let errorMsg = error.message;
-                    try {
-                        const errorBody = await error.context.json();
-                        if (errorBody?.error) errorMsg = errorBody.error;
-                    } catch (e) {}
-                    throw new Error(errorMsg);
-                }
-
-                if (typeof data?.url === 'string' && data.url.startsWith('https://checkout.stripe.com/')) {
-                    window.location.assign(data.url);
-                } else {
-                    throw new Error("URL di checkout non valido.");
-                }
-            } catch (err) {
-                console.error("Dettaglio errore:", err);
-                showMatchWineNotice("Errore Stripe: " + err.message);
-            }
+            await mwBeginLegalPurchase(planType);
         }
 
         let deferredPrompt;
@@ -3914,7 +3933,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 <!-- FINESTRA ELIMINA ACCOUNT -->
 <div id="deleteAccountModal"
-     class="fixed inset-0 z-[9999] hidden items-center justify-center bg-black/60 px-5">
+     class="fixed inset-0 z-[9999] hidden items-center justify-center mw-modal-backdrop px-5">
 
     <div role="dialog"
          aria-modal="true"
@@ -3975,12 +3994,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 <p class="privacy-kicker">Trasparenza e protezione dei dati</p>
                 <h1 class="mt-3">Privacy Policy</h1>
                 <p class="privacy-meta mt-3">Informativa ai sensi degli articoli 13 e 14 del Regolamento UE 2016/679 (GDPR)</p>
-                <p class="privacy-meta">Ultimo aggiornamento: 4 dicembre 2026</p>
+                <p class="privacy-meta">Ultimo aggiornamento: 8 dicembre 2026</p>
             </div>
             <p>La presente informativa spiega come sono trattati i dati personali di chi visita o utilizza MatchWine, anche senza registrazione, attraverso il sito e l'applicazione web progressiva (PWA). Si applicano il Regolamento (UE) 2016/679 («GDPR»), il D.lgs. 196/2003 e successive modificazioni e le altre disposizioni applicabili. L'informativa è distinta dai Termini e Condizioni: la sua consultazione non costituisce consenso generalizzato al trattamento dei dati.</p>
 
             <h2>1. Titolare del trattamento</h2>
-            <p>Il titolare del trattamento è <strong>Alessandro Bonin</strong>, titolare di MatchWine, progetto di AiB StudioLab (denominazione commerciale), Via XI Febbraio 8, 20015 Parabiago (MI), Italia. Per informazioni sul trattamento dei dati personali e per esercitare i propri diritti: <a href="mailto:info@matchwine.it">info@matchwine.it</a>.</p>
+            <p>Il titolare del trattamento è <strong>Alessandro Bonin</strong>, titolare di MatchWine, progetto di AiB Opus Digitalis (denominazione commerciale), Via XI Febbraio 8, 20015 Parabiago (MI), Italia. Per informazioni sul trattamento dei dati personali e per esercitare i propri diritti: <a href="mailto:info@matchwine.it">info@matchwine.it</a>.</p>
 
             <h2>2. Tipologie di dati personali trattati e loro provenienza</h2>
             <h3>2.1 Dati identificativi e di registrazione</h3>
@@ -3996,7 +4015,7 @@ document.addEventListener('DOMContentLoaded', () => {
             <h3>2.6 Dati tecnici e di sicurezza</h3>
             <p>La navigazione, anche senza account, e le richieste ai servizi possono comportare il trattamento di indirizzi IP, informazioni su browser e dispositivo, orari, risorse richieste, identificativi di sessione e richiesta, esiti delle operazioni, contatori e informazioni diagnostiche. Tali dati possono essere generati automaticamente dal browser, dall'applicazione e dai servizi infrastrutturali. Per le statistiche di navigazione si veda la sezione 10.</p>
             <h3>2.7 Dati relativi agli acquisti</h3>
-            <p>Per le ricariche e la gestione delle transazioni possono essere trattati identificativo dell'account, pacchetto acquistato, importo, valuta, data, identificativi Stripe, esiti dei pagamenti, crediti attribuiti, rimborsi, contestazioni ed eventuali dati identificativi, recapiti e dati di fatturazione necessari. Le informazioni provengono dall'utente, da MatchWine e dal prestatore di pagamento Stripe. Per i dati dei mezzi di pagamento si veda la sezione 7.</p>
+            <p>Per le ricariche e la gestione delle transazioni possono essere trattati identificativo dell'account, pacchetto acquistato, importo, valuta, data, identificativi Stripe, esiti dei pagamenti, crediti attribuiti, rimborsi, contestazioni ed eventuali dati identificativi, recapiti e dati di fatturazione necessari. Sono inoltre trattati la versione contrattuale applicata, le dichiarazioni e le relative date, la conferma contrattuale in PDF, la relativa impronta di integrità e le evidenze della sua consegna. Le informazioni provengono dall'utente, da MatchWine e dal prestatore di pagamento Stripe. Per i dati dei mezzi di pagamento si veda la sezione 7.</p>
             <h3>2.8 Assistenza, comunicazioni e richieste privacy</h3>
             <p>Quando l'utente contatta MatchWine, possono essere trattati l'indirizzo email, il nome eventualmente comunicato, il contenuto della richiesta, gli allegati, le informazioni necessarie per individuare l'account o la transazione e la corrispondenza intercorsa.</p>
 
@@ -4222,10 +4241,10 @@ document.addEventListener('DOMContentLoaded', () => {
             <div class="text-center mb-8">
                 <p class="privacy-kicker">Informazioni contrattuali</p>
                 <h1 class="mt-3">Termini e Condizioni</h1>
-                <p class="privacy-meta mt-3">Ultimo aggiornamento: 4 dicembre 2026</p>
+                <p class="privacy-meta mt-3">Ultimo aggiornamento: 8 dicembre 2026</p>
             </div>
             <h2>1. Identità del professionista e ambito del contratto</h2>
-            <p>MatchWine (matchwine.it) è un servizio digitale, progetto di AiB StudioLab, denominazione commerciale utilizzata da Alessandro Bonin, titolare dell'attività e controparte contrattuale dell'utente, con indirizzo in Via XI Febbraio 8, 20015 Parabiago (MI), Italia, partita IVA IT14991470965 (di seguito, il «Titolare»).</p>
+            <p>MatchWine (matchwine.it) è un servizio digitale, progetto di AiB Opus Digitalis, denominazione commerciale utilizzata da Alessandro Bonin, titolare dell'attività e controparte contrattuale dell'utente, con indirizzo in Via XI Febbraio 8, 20015 Parabiago (MI), Italia, partita IVA IT14991470965 (di seguito, il «Titolare»).</p>
             <p>Contatti: <a href="mailto:info@matchwine.it">info@matchwine.it</a>; tel. <a href="tel:+393485362014">+39 348 536 2014</a>. L'assistenza telefonica è disponibile dal lunedì al venerdì, dalle 09:00 alle 15:00, esclusi i festivi. Le comunicazioni scritte possono essere inviate in qualsiasi momento; il Titolare le gestisce entro tempi ragionevoli e nel rispetto delle scadenze di legge.</p>
             <p>I presenti Termini disciplinano l'accesso, la registrazione e l'uso del servizio, nonché l'acquisto e l'utilizzo dei crediti. Il servizio è rivolto inizialmente al mercato italiano. Per consumatore si intende la persona fisica che agisce per scopi estranei alla propria attività imprenditoriale o professionale. Le norme inderogabili a tutela del consumatore prevalgono su eventuali disposizioni incompatibili dei presenti Termini.</p>
             <h2>2. Caratteristiche del servizio e requisiti tecnici</h2>
@@ -4278,7 +4297,7 @@ document.addEventListener('DOMContentLoaded', () => {
             <p>Le variazioni di prezzo si applicano ai nuovi acquisti e non incidono sul saldo dei crediti già legittimamente acquistati né sul prezzo originariamente pagato. Le modifiche sostanziali al valore di fruizione dei crediti già acquistati sono soggette alle garanzie della sezione 16.</p>
             <h2>8. Conclusione del contratto, pagamento e conferma</h2>
             <p>Il venditore è il Titolare. Stripe opera quale prestatore di servizi di pagamento e non come venditore dei crediti o Merchant of Record. Il cliente sceglie il pacchetto, verifica quantità e prezzo, può correggere eventuali errori di selezione prima dell'ordine, consulta le informazioni precontrattuali e compie le dichiarazioni richieste per l'acquisto e, se desiderato, per l'esecuzione immediata. Il pagamento è effettuato tramite il checkout Stripe. Il comando finale di acquisto indica chiaramente l'obbligo di pagamento.</p>
-            <p>Il contratto di ricarica si conclude con la conferma dell'ordine accettato e del pagamento riuscito. L'attribuzione dei crediti avviene dopo verifica del pagamento; in caso di esito incerto, l'utente non dovrebbe ripetere l'acquisto prima di verificare lo stato o contattare l'assistenza. Il Titolare invia per email, entro un termine ragionevole dalla conclusione del contratto e comunque prima dell’inizio della prestazione, la conferma contrattuale su supporto durevole, con le informazioni obbligatorie non già fornite su tale supporto e le dichiarazioni rilevanti, inclusa l’eventuale richiesta di esecuzione immediata. La sola ricevuta del pagamento non sostituisce la conferma contrattuale quando non contiene tutte le informazioni dovute. La lingua contrattuale è l'italiano. L'utente può conservare la versione dei Termini ricevuta e richiedere all'assistenza la documentazione contrattuale che lo riguarda. Il Titolare conserva le evidenze dell'ordine e delle accettazioni per le finalità e i periodi indicati nella Privacy Policy.</p>
+            <p>Il contratto di ricarica si conclude con la conferma dell'ordine accettato e del pagamento riuscito. L'attribuzione dei crediti avviene dopo verifica del pagamento; in caso di esito incerto, l'utente non dovrebbe ripetere l'acquisto prima di verificare lo stato o contattare l'assistenza. Il Titolare fornisce, entro un termine ragionevole dalla conclusione del contratto e comunque prima dell’inizio della prestazione, la conferma contrattuale su supporto durevole in formato PDF, con le informazioni obbligatorie non già fornite su tale supporto e le dichiarazioni rilevanti, inclusa l’eventuale richiesta di esecuzione immediata. Il documento originale è personale, scaricabile e conservato in forma invariata nella sezione «I miei acquisti». La sua disponibilità viene comunicata attivamente al consumatore anche tramite la ricevuta di pagamento Stripe. Prima di poter utilizzare i crediti della nuova ricarica, il consumatore riceve il documento e può salvarne una copia sul proprio dispositivo. In caso di difficoltà di accesso, anche dopo la chiusura dell’account, può richiedere copia del documento all’assistenza, previa verifica dell’identità e nei limiti del periodo di conservazione applicabile. La sola ricevuta del pagamento non sostituisce la conferma contrattuale quando non contiene tutte le informazioni dovute. La lingua contrattuale è l'italiano. L'utente può conservare la versione dei Termini ricevuta e richiedere all'assistenza la documentazione contrattuale che lo riguarda. Il Titolare conserva le evidenze dell'ordine e delle accettazioni per le finalità e i periodi indicati nella Privacy Policy.</p>
             <h2>9. Fatturazione</h2>
             <p>Per le prestazioni esonerate dall'emissione obbligatoria di fattura, il cliente che desidera riceverla deve richiederla entro il momento di effettuazione dell'operazione, scrivendo a info@matchwine.it, come previsto dall'articolo 22, primo comma, n. 6-ter, del DPR 633/1972, ove applicabile. Si raccomanda di inviare la richiesta prima del pagamento.</p>
             <p>La richiesta deve contenere i dati fiscali necessari, corretti, completi e aggiornati: nome e cognome o denominazione, indirizzo fiscale, codice fiscale e, ove pertinente, partita IVA e informazioni di recapito elettronico richieste dalla normativa. Il cliente è responsabile della veridicità dei dati comunicati, fatti salvi gli obblighi di verifica e rettifica del Titolare. Le richieste tardive sono trattate nei limiti consentiti dalla legge. Restano fermi tutti i casi di fatturazione obbligatoria, inclusi quelli applicabili ai committenti professionali. La ricevuta del pagamento Stripe non costituisce di per sé fattura fiscale del Titolare.</p>
@@ -4397,6 +4416,7 @@ function closeMwLegalPage(id) {
     if (location.hash === mwLegalPages[id]) history.replaceState(null, '', location.pathname + location.search);
     if (mwLegalReturnFocus && mwLegalReturnFocus.isConnected) mwLegalReturnFocus.focus({preventScroll:true});
     mwLegalReturnFocus = null;
+    if (typeof mwResumeConsentAfterReading === 'function') mwResumeConsentAfterReading();
 }
 function openPrivacyPolicy() { openMwLegalPage('privacyPage'); }
 function closePrivacyPolicy() { closeMwLegalPage('privacyPage'); }
@@ -4547,5 +4567,280 @@ function showMatchWineNotice(message) {
     else if (!readChoice()) showPreferences(false);
 })();
 </script>
+
+<style>
+#mwPurchasesDialog { width:min(calc(100% - 24px),420px); max-height:86dvh; margin:auto; padding:18px; border:1px solid #d4af37; border-radius:22px; background:#fffdf8; color:#520d1a; overflow:auto; }
+#mwPurchasesDialog::backdrop { background:rgba(0,0,0,.25); -webkit-backdrop-filter:blur(3px); backdrop-filter:blur(3px); }
+#mwPurchasesDialog .mw-purchase-card { border:1px solid #e8d9bd; background:white; border-radius:14px; padding:12px; margin:9px 0; font-size:12px; line-height:1.55; }
+#mwPurchasesDialog .mw-purchase-action { display:block; width:100%; min-height:44px; margin-top:8px; border:1px solid #520d1a; border-radius:10px; padding:8px; font-size:12px; font-weight:600; background:#520d1a; color:white; }
+#mwPurchasesDialog .mw-purchase-action:disabled { opacity:.5; }
+</style>
+<dialog id="mwPurchasesDialog" aria-labelledby="mwPurchasesTitle">
+    <div class="flex items-center justify-between gap-2 mb-3"><h2 id="mwPurchasesTitle" class="font-serif font-bold text-2xl">I miei acquisti</h2><form method="dialog"><button type="submit" aria-label="Chiudi" class="text-2xl px-3">×</button></form></div>
+    <p id="mwPurchasesBalance" class="text-xs mb-3"></p>
+    <div id="mwPurchasesList" aria-live="polite"></div>
+    <button type="button" onclick="mwLoadPurchases()" class="text-xs underline mt-3">Aggiorna acquisti</button>
+    <p class="text-xs mt-3">Per assistenza o una copia del contratto: <a class="underline" href="mailto:info@matchwine.it">info@matchwine.it</a>.</p>
+</dialog>
+<script>
+var mwCreditState = {owner:null,pending:0};
+var mwPurchasesRevision = 0;
+async function mwRefreshAvailableCredits(user) {
+    const label = document.getElementById('creditsCount');
+    if (!user || currentUser?.id !== user.id) return null;
+    try {
+        const {data,error} = await supabaseClient.rpc('matchwine_get_available_credits');
+        if (error || !Array.isArray(data) || data.length !== 1) throw new Error('Saldo non disponibile');
+        const b = data[0];
+        if (currentUser?.id !== user.id) return null;
+        mwCreditState = {owner:user.id,pending:Number(b.pending_credits)};
+        if (label) { label.textContent = isUserPremium ? 'Premium' : `${b.available_credits} Crediti`; label.title = mwCreditState.pending ? `${b.pending_credits} crediti in attesa di conferma contrattuale` : 'Crediti utilizzabili'; }
+        return b;
+    } catch (e) {
+        if (currentUser?.id === user.id) { mwCreditState = {owner:user.id,pending:0}; if(label) { label.textContent='Saldo non disponibile'; label.title=''; } }
+        return null;
+    }
+}
+function mwOpenPurchases() {
+    if (!currentUser) { showMatchWineNotice('Accedi per consultare i tuoi acquisti.'); return; }
+    closeProfileModal(); closePlansModal();
+    const dialog = document.getElementById('mwPurchasesDialog');
+    if (!dialog.open) dialog.showModal();
+    mwLoadPurchases();
+}
+function mwPurchaseText(parent, text, tag='p') { const el=document.createElement(tag); el.textContent=text; parent.appendChild(el); return el; }
+function mwPurchaseDate(value) { const d = new Date(value); return value && Number.isFinite(d.getTime()) ? d.toLocaleString('it-IT',{timeZone:'Europe/Rome'}) : 'Non disponibile'; }
+async function mwLoadPurchases() {
+    const revision = ++mwPurchasesRevision;
+    const user = currentUser;
+    const list = document.getElementById('mwPurchasesList');
+    const balance = document.getElementById('mwPurchasesBalance');
+    list.replaceChildren(); balance.textContent='';
+    if (!user) return;
+    mwPurchaseText(list,'Caricamento acquisti…');
+    try {
+        const [history,status,b] = await Promise.all([supabaseClient.rpc('matchwine_get_purchase_history'),supabaseClient.rpc('matchwine_get_contract_status'),mwRefreshAvailableCredits(user)]);
+        if (revision !== mwPurchasesRevision || currentUser?.id !== user.id) return;
+        if (history.error || status.error || !Array.isArray(history.data) || !Array.isArray(status.data)) throw new Error('Acquisti non disponibili');
+        balance.textContent = b ? `Crediti utilizzabili: ${b.available_credits} · In attesa: ${b.pending_credits}` : 'Saldo non disponibile.';
+        list.replaceChildren();
+        const statuses = new Map(status.data.map(x=>[String(x.payment_id),x]));
+        if (!history.data.length) { mwPurchaseText(list,'Non risultano acquisti.'); return; }
+        for (const purchase of history.data) {
+            const id = Number(purchase.payment_id);
+            const st = statuses.get(String(purchase.payment_id));
+            const card = document.createElement('section'); card.className='mw-purchase-card'; list.appendChild(card);
+            mwPurchaseText(card,`${purchase.purchased_credits} crediti · ${new Intl.NumberFormat('it-IT',{style:'currency',currency:'EUR'}).format(purchase.amount_cents/100)}`,'strong');
+            mwPurchaseText(card,`Acquisto MW-${purchase.payment_id} · ${mwPurchaseDate(purchase.purchased_at)}`);
+            mwPurchaseText(card,`Crediti residui: ${purchase.remaining_credits}`);
+            const labels={paid:'Pagato',refunded:'Rimborsato',partially_refunded:'Rimborsato parzialmente',disputed:'Contestato'};
+            mwPurchaseText(card,`Stato: ${labels[purchase.payment_status] || purchase.payment_status}`);
+            if(purchase.withdrawal_deadline) mwPurchaseText(card,`Termine ordinario di recesso: ${mwPurchaseDate(purchase.withdrawal_deadline)}`);
+            if(purchase.withdrawal_status) mwPurchaseText(card,`Stato della richiesta di recesso: ${purchase.withdrawal_status}`);
+            if (!st || !st.confirmation_required) { mwPurchaseText(card,'Per la documentazione di questo acquisto precedente, contatta l’assistenza.'); continue; }
+            mwPurchaseText(card,st.delivered_at ? `Ricezione registrata: ${mwPurchaseDate(st.delivered_at)}` : 'I crediti di questa ricarica sono in attesa della conferma contrattuale.');
+            if (!Number.isSafeInteger(id) || id<1) { mwPurchaseText(card,'Riferimento non disponibile. Contatta l’assistenza.'); continue; }
+            const download = document.createElement('button'); download.type='button'; download.className='mw-purchase-action'; download.textContent='Scarica conferma contrattuale PDF'; card.appendChild(download);
+            const feedback=mwPurchaseText(card,''); feedback.setAttribute('role','status');
+            download.onclick = async () => {
+                download.disabled=true; feedback.textContent='Preparazione del documento…';
+                try {
+                    const {data:{session}}=await supabaseClient.auth.getSession();
+                    if(!session?.access_token || session.user.id!==user.id || currentUser?.id!==user.id) throw new Error('Accedi di nuovo.');
+                    const res=await fetch(`${SUPABASE_URL}/functions/v1/matchwine-contract-confirmation`,{method:'POST',headers:{Authorization:`Bearer ${session.access_token}`,apikey:SUPABASE_ANON_KEY,'Content-Type':'application/json'},body:JSON.stringify({payment_id:id}),cache:'no-store'});
+                    if(!res.ok || !res.headers.get('content-type')?.startsWith('application/pdf')) throw new Error('Documento non disponibile. Riprova o contatta l’assistenza.');
+                    const bytes=await res.arrayBuffer();
+                    const expected=res.headers.get('X-Contract-SHA256');
+                    const actual=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),v=>v.toString(16).padStart(2,'0')).join('');
+                    if(!expected || expected!==actual || bytes.byteLength<6 || new TextDecoder().decode(bytes.slice(0,5))!=='%PDF-') throw new Error('Impossibile verificare l’integrità del documento.');
+                    if(currentUser?.id!==user.id || revision!==mwPurchasesRevision) return;
+                    const url=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));
+                    const link=document.createElement('a'); link.href=url; link.download=`MatchWine-contratto-MW-${id}.pdf`; document.body.appendChild(link); link.click(); link.remove(); setTimeout(()=>URL.revokeObjectURL(url),60000);
+                    feedback.textContent='PDF ricevuto dal browser e download avviato. Conserva una copia sul dispositivo.';
+                    if (!st.delivered_at && !card.querySelector('[data-mw-confirm-receipt]')) {
+                        const ack=document.createElement('button'); ack.type='button'; ack.className='mw-purchase-action'; ack.dataset.mwConfirmReceipt='true'; ack.textContent='Confermo di aver ricevuto il PDF'; card.appendChild(ack);
+                        ack.onclick=async()=>{
+                            if(currentUser?.id!==user.id || revision!==mwPurchasesRevision) return;
+                            ack.disabled=true;
+                            try { const {data,error}=await supabaseClient.rpc('matchwine_acknowledge_contract',{p_payment_id:id,p_pdf_sha256:actual}); if(error || !data) throw new Error('Registrazione non riuscita. Riprova.'); await mwLoadPurchases(); } catch(err) { feedback.textContent=err.message; ack.disabled=false; }
+                        };
+                    }
+                } catch(err) { feedback.textContent=err.message || 'Documento non disponibile.'; } finally { download.disabled=false; }
+            };
+        }
+    } catch(e) { if(revision===mwPurchasesRevision && currentUser?.id===user.id) { list.replaceChildren(); mwPurchaseText(list,'Impossibile caricare gli acquisti. Riprova.'); } }
+}
+document.getElementById('mwPurchasesDialog').addEventListener('close',()=>{++mwPurchasesRevision;document.getElementById('mwPurchasesList').replaceChildren();});
+supabaseClient.auth.onAuthStateChange((_event, session)=>{if(!session?.user || (mwCreditState.owner && mwCreditState.owner!==session.user.id)){mwCreditState={owner:null,pending:0};const dialog=document.getElementById('mwPurchasesDialog');if(dialog.open)dialog.close();}});
+</script>
+
+
+<style id="mwLegalConsentStyles">
+#mwLegalConsentDialog { width:min(calc(100% - 24px),420px); max-height:86dvh; margin:auto; padding:20px; overflow:auto; border:1px solid #d4af37; border-radius:22px; background:#fffdf8; color:#520d1a; }
+#mwLegalConsentDialog::backdrop { background:rgba(0,0,0,.25); -webkit-backdrop-filter:blur(3px); backdrop-filter:blur(3px); }
+#mwLegalConsentDialog [hidden] {display:none!important;}
+#mwLegalConsentDialog .mw-consent-choice {display:flex; align-items:flex-start; gap:9px; margin:9px 0; padding:10px; border:1px solid #e8d9bd; background:white; border-radius:12px; font-size:12px; line-height:1.55; cursor:pointer;}
+#mwLegalConsentDialog input {appearance:auto; accent-color:#520d1a; flex:none; width:17px; height:17px; margin-top:2px;}
+#mwLegalConsentDialog .mw-consent-link {font-size:12px; text-decoration:underline; text-underline-offset:3px; color:#650f25;}
+#mwLegalConsentDialog .mw-consent-next {width:100%; min-height:44px; margin-top:10px; padding:10px; background:#520d1a; color:white; border-radius:12px; font-size:13px; font-weight:600;}
+#mwLegalConsentDialog .mw-consent-next:disabled {opacity:.45;cursor:not-allowed;}
+#mwLegalConsentDialog .mw-consent-cancel {width:100%; min-height:40px; margin-top:4px; font-size:12px; color:#650f25;}
+#mwLegalConsentDialog button:focus-visible {outline:2px solid #a37f37; outline-offset:3px;}
+</style>
+<dialog id="mwLegalConsentDialog" aria-labelledby="mwLegalConsentTitle">
+  <h2 id="mwLegalConsentTitle" class="font-serif font-bold text-2xl mb-2">Termini e Condizioni</h2>
+  <section id="mwAccountConsentPanel">
+    <p class="text-xs leading-relaxed mb-3">Per abilitare l'utilizzo del tuo account, conferma la maggiore età e accetta i Termini e Condizioni del servizio (versione 8 dicembre 2026).</p>
+    <button type="button" class="mw-consent-link" onclick="mwReadConsentDocument('termsPage')">Leggi i Termini e Condizioni</button>
+    <label class="mw-consent-choice"><input id="mwAdultConsent" type="checkbox"><span>Dichiaro di avere almeno 18 anni.</span></label>
+    <label class="mw-consent-choice"><input id="mwTermsConsent" type="checkbox"><span>Accetto i Termini e Condizioni di MatchWine.</span></label>
+    <p class="text-xs leading-relaxed">Consulta anche la <button type="button" class="mw-consent-link" onclick="mwReadConsentDocument('privacyPage')">Privacy Policy</button> e la <button type="button" class="mw-consent-link" onclick="mwReadConsentDocument('cookiePolicyPage')">Cookie Policy</button>.</p>
+  </section>
+  <section id="mwPurchaseConsentPanel" hidden>
+    <div class="rounded-xl bg-white border border-[#e8d9bd] p-3 mb-3">
+      <p class="font-serif font-bold text-lg" id="mwConsentPlan"></p>
+      <p class="text-xs leading-relaxed mt-1">Acquisto una tantum, senza rinnovo automatico. Prezzo totale in euro. I crediti acquistati non hanno una scadenza ordinaria; si applicano i Termini e Condizioni.</p>
+    </div>
+    <p class="text-xs leading-relaxed mb-2">Hai normalmente 14 giorni dalla conclusione del contratto per esercitare il recesso. In caso di esecuzione anticipata validamente richiesta, potrà essere dovuto l'importo proporzionale alla prestazione già ricevuta, secondo legge.</p>
+    <button type="button" class="mw-consent-link" onclick="mwReadConsentDocument('termsPage')">Consulta i Termini e Condizioni (artt. 7–11)</button>
+    <p class="text-sm font-bold mt-4 mb-1">Quando vuoi iniziare a utilizzare i crediti acquistati?</p>
+    <label class="mw-consent-choice"><input type="radio" name="mwExecutionChoice" id="mwExecuteNow" value="immediate"><span>Richiedo che l'esecuzione del servizio inizi durante il periodo di recesso.</span></label>
+    <label class="mw-consent-choice"><input type="radio" name="mwExecutionChoice" id="mwExecuteLater" value="deferred"><span>Preferisco iniziare dopo la scadenza del periodo di recesso.</span></label>
+    <label class="mw-consent-choice" id="mwLossConsentRow" hidden><input type="checkbox" id="mwLossConsent"><span>Prendo atto che perderò il diritto di recesso soltanto dopo la completa esecuzione del servizio.</span></label>
+    <p class="text-xs leading-relaxed" id="mwDeferredNotice" hidden>L'acquisto con avvio differito non è ancora abilitato. Puoi annullare senza alcun pagamento.</p>
+    <p class="text-xs leading-relaxed mt-2">Dopo il pagamento, riceverai la conferma contrattuale in PDF; la ricarica resterà non utilizzabile fino alla registrazione della ricezione.</p>
+  </section>
+  <p id="mwConsentFeedback" class="text-xs leading-relaxed mt-2" role="status" aria-live="polite"></p>
+  <button type="button" id="mwConsentContinue" class="mw-consent-next" disabled>Accetta e continua</button>
+  <button type="button" id="mwConsentCancel" class="mw-consent-cancel">Non ora</button>
+</dialog>
+<script>
+const MW_CONTRACT_VERSION = '2026-12-08';
+// Il backend attuale richiede l'esecuzione immediata: attivare solo dopo adeguamento e test SQL/Checkout.
+const MW_DEFERRED_EXECUTION_ENABLED = false;
+const MW_CONTRACT_PLANS = Object.freeze({credits_10:{credits:10,cents:100},credits_25:{credits:25,cents:200},credits_100:{credits:100,cents:500},credits_300:{credits:300,cents:1000}});
+const mwConsentDialog = document.getElementById('mwLegalConsentDialog');
+const mwConsentEl = id => document.getElementById(id);
+let mwConsentFlow = null, mwConsentBusy = false, mwConsentOpening = false, mwConsentResume = null;
+let mwLegalAutoOwner = null;
+function mwConsentMoney(cents) {return new Intl.NumberFormat('it-IT',{style:'currency',currency:'EUR'}).format(cents/100);}
+function mwConsentIsCurrent(flow) {return !!flow && mwConsentFlow === flow && currentUser?.id === flow.owner;}
+function mwConsentFeedback(message) {mwConsentEl('mwConsentFeedback').textContent=message;}
+function mwSyncConsent() {
+    const purchase = mwConsentFlow?.stage === 'purchase';
+    const immediate = mwConsentEl('mwExecuteNow').checked;
+    const deferred = mwConsentEl('mwExecuteLater').checked;
+    if (!immediate) mwConsentEl('mwLossConsent').checked=false;
+    mwConsentEl('mwLossConsentRow').hidden=!purchase || !immediate;
+    mwConsentEl('mwDeferredNotice').hidden=!purchase || !deferred || MW_DEFERRED_EXECUTION_ENABLED;
+    mwConsentEl('mwConsentContinue').disabled=mwConsentBusy || !mwConsentFlow || (purchase ? !(immediate && mwConsentEl('mwLossConsent').checked || deferred && MW_DEFERRED_EXECUTION_ENABLED) : !(mwConsentEl('mwAdultConsent').checked && mwConsentEl('mwTermsConsent').checked));
+    mwConsentEl('mwConsentCancel').disabled=mwConsentBusy;
+    for (const input of mwConsentDialog.querySelectorAll('input')) input.disabled=mwConsentBusy;
+}
+function mwShowConsentStage(stage) {
+    mwConsentFlow.stage=stage;
+    const purchase=stage==='purchase';
+    mwConsentEl('mwAccountConsentPanel').hidden=purchase;
+    mwConsentEl('mwPurchaseConsentPanel').hidden=!purchase;
+    for (const input of mwConsentDialog.querySelectorAll('input')) input.checked=false;
+    mwConsentEl('mwLegalConsentTitle').textContent=purchase?'Riepilogo ricarica':'Termini e Condizioni';
+    if (purchase) {const plan=MW_CONTRACT_PLANS[mwConsentFlow.plan];mwConsentEl('mwConsentPlan').textContent=`${plan.credits} crediti — ${mwConsentMoney(plan.cents)}`;}
+    mwConsentEl('mwConsentContinue').textContent=purchase?'Continua al pagamento — '+mwConsentMoney(MW_CONTRACT_PLANS[mwConsentFlow.plan].cents):'Accetta e continua';
+    mwConsentEl('mwConsentCancel').textContent=purchase?'Annulla':'Non ora';
+    mwConsentFeedback('');mwSyncConsent();
+    if(!mwConsentDialog.open) mwConsentDialog.showModal();
+    mwConsentDialog.scrollTop=0;
+}
+function mwCancelConsent() {
+    if(mwConsentBusy) return;
+    mwConsentFlow=null;mwConsentResume=null;
+    if(mwConsentDialog.open) mwConsentDialog.close();
+}
+function mwReadConsentDocument(page) {
+    if(mwConsentBusy || !mwConsentIsCurrent(mwConsentFlow)) return;
+    mwConsentResume=mwConsentFlow;
+    mwConsentDialog.close();
+    openMwLegalPage(page);
+}
+function mwResumeConsentAfterReading() {
+    const flow=mwConsentResume;mwConsentResume=null;
+    if(mwConsentIsCurrent(flow) && !mwConsentDialog.open) mwConsentDialog.showModal();
+}
+async function mwCheckCurrentTerms() {
+    const {data,error}=await supabaseClient.rpc('matchwine_check_terms');
+    if(error || typeof data!=='boolean') throw new Error('Impossibile verificare l’accettazione dei Termini. Riprova.');
+    return data;
+}
+async function mwBeginLegalPurchase(plan) {
+    if(!currentUser){showToast('Effettua l’accesso con Google per procedere con l’acquisto.');loginWithGoogle();return;}
+    if(!Object.prototype.hasOwnProperty.call(MW_CONTRACT_PLANS,plan)){showMatchWineNotice('Piano non valido.');return;}
+    if(mwConsentOpening || mwConsentBusy || mwConsentFlow) return;
+    const owner=currentUser.id;mwConsentOpening=true;
+    try {
+        const accepted=await mwCheckCurrentTerms();
+        if(currentUser?.id!==owner) return;
+        closePlansModal();closePaywall();closeProfileModal();
+        mwConsentFlow={owner,plan,stage:null};
+        mwShowConsentStage(accepted?'purchase':'account');
+    } catch(e){if(currentUser?.id===owner)showMatchWineNotice(e.message);}
+    finally{mwConsentOpening=false;}
+}
+async function mwCheckLegalAfterLogin(userId) {
+    if(!userId || currentUser?.id!==userId || mwLegalAutoOwner===userId || mwConsentOpening || mwConsentFlow) return;
+    if(mwLegalActive || document.getElementById('mwPurchasesDialog').open) return;
+    mwLegalAutoOwner=userId;mwConsentOpening=true;
+    try {
+        const accepted=await mwCheckCurrentTerms();
+        if(!accepted && currentUser?.id===userId && !mwLegalActive && !document.getElementById('mwPurchasesDialog').open && !mwConsentFlow){
+            closePlansModal();closePaywall();closeProfileModal();
+            mwConsentFlow={owner:userId,plan:null,stage:null};mwShowConsentStage('account');
+        }
+    }catch(e){if(currentUser?.id===userId) showToast(e.message);}
+    finally{mwConsentOpening=false;}
+}
+async function mwContinueConsent() {
+    const flow=mwConsentFlow;
+    if(!mwConsentIsCurrent(flow) || mwConsentBusy || mwConsentEl('mwConsentContinue').disabled) return;
+    mwConsentBusy=true;mwSyncConsent();mwConsentFeedback('');
+    try {
+        if(flow.stage==='account') {
+            if(!mwConsentEl('mwAdultConsent').checked || !mwConsentEl('mwTermsConsent').checked) return;
+            const {error}=await supabaseClient.rpc('matchwine_accept_terms',{p_terms_version:MW_CONTRACT_VERSION,p_adult_confirmed:true});
+            if(error || !await mwCheckCurrentTerms()) throw new Error('Accettazione non registrata. Riprova.');
+            if(!mwConsentIsCurrent(flow))return;
+            if(flow.plan) mwShowConsentStage('purchase');
+            else {mwConsentFlow=null;mwConsentDialog.close();showToast('Termini e Condizioni accettati.');}
+        } else {
+            const immediate=mwConsentEl('mwExecuteNow').checked && mwConsentEl('mwLossConsent').checked;
+            const deferred=mwConsentEl('mwExecuteLater').checked && MW_DEFERRED_EXECUTION_ENABLED;
+            if(!immediate && !deferred) return;
+            if(!await mwCheckCurrentTerms()) throw new Error('Accettazione dei Termini non valida. Annulla e riprova.');
+            if(!mwConsentIsCurrent(flow))return;
+            mwConsentFeedback('Connessione sicura al pagamento Stripe…');
+            const {data,error}=await supabaseClient.functions.invoke('create-checkout-session-live',{body:{plan:flow.plan,terms_version:MW_CONTRACT_VERSION,immediate_execution_requested:immediate,completion_loss_acknowledged:immediate}});
+            if(!mwConsentIsCurrent(flow))return;
+            if(error){let message=error.message;try{const details=await error.context.json();if(details?.error)message=details.error;}catch(_){}throw new Error(message || 'Pagamento non disponibile.');}
+            if(typeof data?.url!=='string' || !data.url.startsWith('https://checkout.stripe.com/'))throw new Error('URL di checkout non valido.');
+            if(!mwConsentIsCurrent(flow))return;
+            window.location.assign(data.url);
+        }
+    }catch(e){if(mwConsentIsCurrent(flow))mwConsentFeedback(e.message || 'Operazione non riuscita. Riprova.');}
+    finally{mwConsentBusy=false;mwSyncConsent();}
+}
+mwConsentDialog.addEventListener('change',mwSyncConsent);
+mwConsentDialog.addEventListener('cancel',e=>{e.preventDefault();mwCancelConsent();});
+mwConsentEl('mwConsentContinue').addEventListener('click',mwContinueConsent);
+mwConsentEl('mwConsentCancel').addEventListener('click',mwCancelConsent);
+supabaseClient.auth.onAuthStateChange((_event,session)=>{
+    const id=session?.user?.id || null;
+    if(!id || (mwConsentFlow && mwConsentFlow.owner!==id)){
+        mwConsentFlow=null;mwConsentResume=null;mwLegalAutoOwner=null;
+        if(mwConsentDialog.open)mwConsentDialog.close();
+    }
+    if(id) setTimeout(()=>mwCheckLegalAfterLogin(id),0);
+});
+if(currentUser) setTimeout(()=>mwCheckLegalAfterLogin(currentUser?.id),0);
+</script>
+
 </body>
 </html>
