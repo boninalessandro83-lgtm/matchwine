@@ -1262,7 +1262,7 @@
         async function loginWithGoogle() {
             const { error } = await supabaseClient.auth.signInWithOAuth({
                 provider: 'google',
-                options: { redirectTo: window.location.origin }
+                options: { redirectTo: new URL(location.href).searchParams.get('mw_checkout') === 'success' ? window.location.origin + '/?mw_checkout=success' : window.location.origin }
             });
             if (error) showMatchWineNotice("Impossibile completare l'accesso con Google.");
         }
@@ -2997,7 +2997,7 @@ if (welcomeDescEl) {
                         { 
                             tag: 'Plus (15-40€)', 
                             title: d.plus_wine, 
-                            desc: d.plus_wine_desc, 
+                            desc: d.plus_wine_desc,
                             matching: d.plus_wine_matching, 
                             glass: d.plus_wine_glass, 
                             temp: d.plus_wine_temp, 
@@ -3315,7 +3315,7 @@ if (welcomeDescEl) {
             catch (_) { mwVoiceStatus('Dettatura non disponibile. Puoi scrivere la domanda.'); return; }
             recognition.lang = 'it-IT';
             recognition.continuous = false;
-            recognition.interimResults = false;
+            recognition.interimResults = true;
             recognition.maxAlternatives = 1;
             const session = {recognition, base: input.value.trim(), lastValue: input.value, hasText:false, stopping:false, timer:null, stopTimer:null};
             mwVoiceSession = session;
@@ -3323,7 +3323,7 @@ if (welcomeDescEl) {
             mwVoiceStatus('In attesa del microfono…');
             recognition.onstart = () => {
                 if (mwVoiceSession !== session) { try { recognition.abort(); } catch (_) {} return; }
-                if (!session.stopping) mwVoiceStatus('In ascolto… tocca il microfono per terminare.');
+                if (!session.stopping) mwVoiceStatus('In ascolto… parla ora.');
             };
             recognition.onresult = event => {
                 if (mwVoiceSession !== session) return;
@@ -3331,7 +3331,7 @@ if (welcomeDescEl) {
                 const parts = [];
                 for (let i=0; i<event.results.length; i++) {
                     const result = event.results[i];
-                    if (result.isFinal && result[0]?.transcript) parts.push(result[0].transcript.trim());
+                    if (result[0]?.transcript) parts.push(result[0].transcript.trim());
                 }
                 const dictated = parts.join(' ').trim();
                 if (!dictated) return;
@@ -3340,6 +3340,10 @@ if (welcomeDescEl) {
                 session.lastValue = input.value;
                 session.hasText = true;
                 if (combined.length >= 2000) mwStopEnologoDictation();
+            };
+            // Alla fine della frase chiedi al browser di concludere il riconoscimento.
+            recognition.onspeechend = () => {
+                if (mwVoiceSession === session) mwStopEnologoDictation();
             };
             recognition.onerror = event => {
                 if (mwVoiceSession !== session) return;
@@ -3352,7 +3356,7 @@ if (welcomeDescEl) {
                     'language-not-supported':'Dettatura italiana non disponibile su questo dispositivo.',
                     'aborted':'Dettatura interrotta.'
                 };
-                mwFinishEnologoDictation(session, errors[event.error] || 'Dettatura non disponibile. Riprova o scrivi.', true);
+                mwFinishEnologoDictation(session, session.hasText ? 'Controlla la trascrizione parziale prima di inviarla.' : (errors[event.error] || 'Dettatura non disponibile. Riprova o scrivi.'), true);
             };
             recognition.onend = () => {
                 if (mwVoiceSession !== session) return;
@@ -3600,10 +3604,6 @@ function quickAskAiSommelier(promptText) {
 
         // Cliccando sui crediti in alto nell'header si apre direttamente la card con i 4 piani
         function handleCreditsClick() {
-            if (currentUser && mwCreditState.owner === currentUser.id && mwCreditState.pending > 0) {
-                mwOpenPurchases();
-                return;
-            }
             if (isUserPremium) {
                 const modal = document.getElementById('premiumStatusModal');
                 if (modal) {
@@ -4171,10 +4171,16 @@ document.addEventListener('DOMContentLoaded', () => {
             <h3>2.9 Richieste di recesso e comunicazioni di conferma</h3>
             <p>Per la gestione del diritto di recesso sono trattati l'identificativo dell'account e dell'acquisto, il nome indicato dal richiedente, l'indirizzo email associato all'account, la dichiarazione di recesso, la data e l'ora di ricezione, lo stato della pratica, i crediti interessati e le informazioni sull'eventuale rimborso. Per documentare le comunicazioni sono inoltre registrati gli identificativi dei messaggi, le date di invio e i tentativi di trasmissione. I dati provengono dall'utente, dai dati dell'account, dai registri degli acquisti e dai sistemi utilizzati per elaborare le richieste e inviare le comunicazioni.</p>
 
+            <h3>2.10 Dettatura vocale nella chat del Maestro Enologo</h3>
+            <p>Nei browser compatibili, l'utente può utilizzare facoltativamente il microfono per dettare una domanda in italiano. La funzione utilizza il riconoscimento vocale integrato nel browser (Web Speech API). Il microfono viene attivato soltanto a seguito di un'azione dell'utente e delle autorizzazioni richieste dal browser o dal dispositivo. Durante la dettatura possono essere acquisiti la voce, i suoni ambientali e le parole pronunciate; a seconda del browser, del sistema operativo e delle relative impostazioni, l'audio può essere elaborato sul dispositivo oppure trasmesso al servizio remoto di riconoscimento vocale.</p>
+            <p>Il codice di MatchWine riceve il risultato della trascrizione e lo inserisce nel campo della domanda, dove l'utente può modificarlo o cancellarlo. La dettatura non comporta l'invio automatico della domanda. MatchWine non registra file audio, non trasmette direttamente l'audio ai propri server, a Supabase o alle API OpenAI e non utilizza la voce per identificare biometricamente l'utente. Solo il testo che l'utente decide di inviare segue il normale trattamento della chat AI, descritto nelle sezioni 2.4, 4 e 9.7.</p>
+            <p>L'utente può interrompere la dettatura con il relativo pulsante e disabilitare o revocare l'autorizzazione al microfono dalle impostazioni del browser o del dispositivo. L'applicazione richiede inoltre la conclusione della dettatura dopo un massimo di 45 secondi e l'interruzione quando la pagina viene nascosta. L'utilizzo del microfono non è necessario per usare la chat: è sempre possibile digitare la domanda. Si invita a evitare la registrazione di conversazioni altrui e la dettatura di dati personali non necessari, riservati o appartenenti a categorie particolari.</p>
+
             <h2>3. Finalità e basi giuridiche</h2>
             <p>Le basi giuridiche sono individuate in funzione del singolo trattamento. La registrazione non equivale a un consenso indistinto all'utilizzo dei dati.</p>
             <ul>
                 <li><strong>Account, autenticazione, servizi richiesti, preferiti, abbinamenti, riconoscimento delle etichette e chat AI:</strong> esecuzione del rapporto contrattuale o di misure precontrattuali richieste dall'utente (art. 6, par. 1, lett. b, GDPR), nella misura necessaria al servizio.</li>
+                <li><strong>Dettatura vocale facoltativa:</strong> per il trattamento della trascrizione effettuato da MatchWine al fine di fornire la funzione espressamente richiesta, esecuzione del servizio richiesto dall'utente (art. 6, par. 1, lett. b, GDPR), nella misura necessaria. L'autorizzazione tecnica al microfono non equivale a un consenso generalizzato ai trattamenti del fornitore del riconoscimento vocale; per questi ultimi si veda la sezione 6.10.</li>
                 <li><strong>Acquisti, attribuzione dei crediti, gestione di abbonamenti già attivi, assistenza contrattuale e rimborsi:</strong> esecuzione del contratto (lett. b); obbligo legale (lett. c) per gli adempimenti imposti dalla legge.</li>
                 <li><strong>Gestione delle richieste di recesso, conferme di ricezione e notifiche amministrative:</strong> adempimento degli obblighi di legge in materia di tutela del consumatore (art. 6, par. 1, lett. c, GDPR, in particolare gli obblighi applicabili del Codice del Consumo); esecuzione del rapporto contrattuale (lett. b) per le attività necessarie alla gestione dell'acquisto e del rimborso. La conservazione delle evidenze per la tutela dei diritti, nei limiti necessari, si fonda sul legittimo interesse (lett. f).</li>
                 <li><strong>Quiz, calcolo dei punteggi e progressione personale:</strong> esecuzione del servizio di gioco richiesto (lett. b), limitatamente ai dati necessari.</li>
@@ -4226,6 +4232,9 @@ document.addEventListener('DOMContentLoaded', () => {
             <p>Per l'invio delle conferme di ricezione delle richieste di recesso e delle relative notifiche amministrative, MatchWine utilizza Resend (Plus Five Five, Inc., Stati Uniti), quale responsabile del trattamento ai sensi dell'art. 28 GDPR. Al fornitore sono comunicati, nella misura necessaria alla singola comunicazione, l'indirizzo del destinatario, il nome del richiedente, i riferimenti dell'acquisto e della richiesta, il testo della dichiarazione, la data e l'ora di ricezione e il contenuto del messaggio; sono inoltre trattati i metadati tecnici necessari all'invio e alla gestione dei relativi esiti. La notifica amministrativa contiene i riferimenti della pratica necessari a individuarla nel sistema MatchWine.</p>
             <p>La regione di invio configurata è l'Irlanda; la conservazione dei dati presso Resend avviene negli Stati Uniti. Si applicano le garanzie e i periodi indicati nelle sezioni 8 e 9. Il tracciamento delle aperture e dei clic non è attivato. Resend è utilizzato da MatchWine per queste comunicazioni di servizio, non per marketing. Si vedano il <a href="https://resend.com/legal/dpa" target="_blank" rel="noopener noreferrer">DPA Resend</a> e la relativa <a href="https://resend.com/legal/privacy-policy" target="_blank" rel="noopener noreferrer">informativa privacy</a>.</p>
 
+            <h3>6.10 Servizi di riconoscimento vocale del browser o del dispositivo</h3>
+            <p>La dettatura si avvale del servizio di riconoscimento vocale selezionato dal browser o dal sistema operativo, non di un servizio di trascrizione attivato tramite le API OpenAI di MatchWine. Quando il riconoscimento è remoto, il relativo fornitore può ricevere l'audio, la trascrizione e i dati tecnici necessari al servizio. Il fornitore effettivo, i luoghi di elaborazione, le modalità di conservazione e le eventuali finalità ulteriori dipendono dal browser, dal dispositivo, dal servizio e dalle impostazioni adottate. Si consultino le informative applicabili, ad esempio l'<a href="https://policies.google.com/privacy?hl=it" target="_blank" rel="noopener noreferrer">informativa Google</a> per i servizi Google e l'<a href="https://www.apple.com/legal/privacy/data/it/ask-siri-dictation/" target="_blank" rel="noopener noreferrer">informativa Apple su Siri e dettatura</a> per i servizi Apple, quando pertinenti. Tali riferimenti non implicano che ogni dettatura sia necessariamente trasmessa a questi fornitori. Per i trattamenti svolti autonomamente dal fornitore si applicano le sue condizioni, basi giuridiche e informative. Restano fermi gli obblighi di MatchWine per i trattamenti di cui è titolare.</p>
+
             <h2>7. Pagamenti tramite Stripe Checkout</h2>
             <p>Il venditore diretto dei pacchetti di crediti è Alessandro Bonin, titolare di MatchWine. Stripe è il prestatore dei servizi di pagamento, non il venditore dei crediti. Le ricariche attualmente offerte sono acquisti singoli; l'offerta di nuovi abbonamenti Premium è sospesa. I dati degli eventuali abbonamenti già attivi sono trattati per gestire il rapporto e la sua cessazione.</p>
             <p>Per predisporre il pagamento, MatchWine comunica a Stripe l'identificativo dell'account, il pacchetto e le informazioni tecniche necessarie alla sessione di acquisto. L'utente inserisce i dati del mezzo di pagamento nella pagina Stripe Checkout. Stripe può raccogliere recapiti, dati di fatturazione, informazioni sul metodo di pagamento e dati tecnici per verifiche di sicurezza e conformità. I numeri completi delle carte e i codici di sicurezza non sono raccolti dal frontend o dal backend MatchWine.</p>
@@ -4237,6 +4246,8 @@ document.addEventListener('DOMContentLoaded', () => {
             <p>I trasferimenti soggetti al capo V GDPR devono essere fondati su una decisione di adeguatezza applicabile (compreso, per i destinatari statunitensi effettivamente certificati e per i trattamenti coperti, il quadro UE-USA sulla protezione dei dati), oppure su garanzie appropriate, come le clausole contrattuali standard della Commissione europea, con valutazione delle circostanze e misure supplementari ove necessarie. Gli accordi pubblici di Supabase, OpenAI, Stripe e Resend prevedono meccanismi di trasferimento basati anche sulle clausole contrattuali standard. L'applicazione concreta dipende dal fornitore, dal destinatario e dal servizio utilizzato. È possibile ottenere informazioni sui Paesi interessati e una copia delle garanzie applicabili, con eventuali oscuramenti strettamente necessari, scrivendo a <a href="mailto:info@matchwine.it">info@matchwine.it</a>.</p>
 
             <p>Per Resend, il fornitore dichiara che i dati conservati risiedono negli Stati Uniti anche in caso di invio da una regione europea. Il relativo DPA include le clausole contrattuali standard e richiama la certificazione del fornitore al quadro UE-USA sulla protezione dei dati, utilizzabile per i trasferimenti coperti finché applicabile. Ulteriori informazioni sono disponibili nella <a href="https://resend.com/security/gdpr" target="_blank" rel="noopener noreferrer">documentazione GDPR di Resend</a>.</p>
+
+            <p>Nel caso della dettatura vocale, l'eventuale elaborazione remota da parte del servizio del browser o del dispositivo può comportare trasferimenti fuori dallo Spazio Economico Europeo. Le destinazioni e le garanzie applicabili dipendono dal servizio effettivamente utilizzato; per i trattamenti autonomi dei fornitori si rinvia alle informative indicate nella sezione 6.10. MatchWine resta tenuta a verificare le garanzie applicabili agli eventuali trasferimenti dei quali sia responsabile.</p>
 
             <h2>9. Periodi di conservazione dei dati</h2>
             <p>La conservazione è limitata al tempo necessario per ciascuna finalità. I termini operativi indicati di seguito si riferiscono alle rispettive categorie di dati, non a tutti i dati indistintamente. Le cancellazioni periodiche possono avvenire al primo ciclo utile dopo la scadenza.</p>
@@ -4256,6 +4267,8 @@ document.addEventListener('DOMContentLoaded', () => {
             <h3>9.13 Recesso e comunicazioni inviate tramite Resend</h3><p>Secondo le condizioni dei piani standard di Resend, i messaggi e i registri di invio sono conservati ordinariamente per <strong>30 giorni</strong> presso il fornitore, fatte salve le eccezioni previste dalle condizioni applicabili e dalla legge. MatchWine conserva separatamente i dati delle richieste di recesso e le evidenze delle comunicazioni per il tempo necessario a gestire la pratica, documentare gli adempimenti e tutelare i diritti delle parti, secondo gli obblighi di conservazione e i termini di prescrizione applicabili indicati nella sezione 9.11. La conservazione presso MatchWine non coincide con quella presso Resend; i dati non più necessari devono essere cancellati o resi effettivamente anonimi.</p>
 
             <h3>9.14 Preferenza sulle statistiche</h3><p>La scelta relativa a Cloudflare Web Analytics è memorizzata nel dispositivo per una validità di sei mesi, salvo modifica o cancellazione. Non è associata al profilo MatchWine né registrata in un archivio centralizzato. Per i dettagli si rinvia alla Cookie Policy.</p>
+
+            <h3>9.15 Dettatura vocale</h3><p>MatchWine non conserva registrazioni audio della dettatura. La trascrizione non ancora inviata resta nel campo della domanda della pagina, fino alla modifica, cancellazione o chiusura della pagina, salvo eventuali funzioni di ripristino del browser. Se il testo viene inviato, si applicano i periodi previsti per la chat AI, indicati nella sezione 9.7. I tempi di conservazione dell'audio e dei dati presso l'eventuale servizio di riconoscimento vocale dipendono dalle sue condizioni e impostazioni; non sono determinati né controllati direttamente da MatchWine. L'arresto della dettatura o la revoca del permesso al microfono non comportano necessariamente la cancellazione dei dati già elaborati da tale servizio.</p>
 
             <h2>10. Cookie, memoria del dispositivo e statistiche di navigazione</h2>
             <p>MatchWine utilizza strumenti tecnici necessari al funzionamento del sito e alla gestione dell'accesso. L'autenticazione Supabase utilizza la memoria locale del browser (localStorage) per mantenere e aggiornare la sessione; la cronologia della chat è invece mantenuta temporaneamente nella memoria della pagina. La cancellazione dei dati locali o il blocco di tali strumenti può comportare la perdita della sessione o l'impossibilità di utilizzare alcune funzioni.</p>
@@ -4282,6 +4295,8 @@ document.addEventListener('DOMContentLoaded', () => {
             <p>Le richieste possono essere inviate gratuitamente, di regola, a <a href="mailto:info@matchwine.it">info@matchwine.it</a>. Il titolare risponde senza ingiustificato ritardo e comunque entro un mese dalla ricezione. In caso di necessità, tenuto conto della complessità e del numero delle richieste, il termine può essere prorogato di ulteriori due mesi, informando l'interessato entro il primo mese e indicandone i motivi.</p>
             <p>Se sussistono ragionevoli dubbi sull'identità del richiedente, possono essere richieste soltanto le informazioni ulteriori necessarie per verificarla. In presenza di richieste manifestamente infondate o eccessive, in particolare per il carattere ripetitivo, il titolare può applicare un contributo ragionevole basato sui costi amministrativi oppure rifiutare di darvi seguito, nei limiti dell'art. 12 GDPR e assumendosi l'onere di dimostrare tali condizioni. Se non dà seguito a una richiesta, comunica entro un mese i motivi e la possibilità di proporre reclamo e ricorso giurisdizionale.</p>
             <p>Il diritto alla cancellazione non è assoluto: possono essere mantenuti i dati strettamente necessari, tra l'altro, all'adempimento di un obbligo legale o all'accertamento, esercizio o difesa di un diritto, ai sensi dell'art. 17, par. 3, GDPR. Il titolare limita l'utilizzo dei dati conservati alle finalità che giustificano tale conservazione.</p>
+            <p>Per i dati relativi alla dettatura trattati da MatchWine, è possibile rivolgersi al titolare ai recapiti sopra indicati. Per i dati trattati autonomamente dal fornitore del riconoscimento vocale, le modalità di esercizio dei diritti sono indicate nelle rispettive informative; è comunque possibile contattare MatchWine per chiarimenti sui trattamenti connessi alla funzionalità.</p>
+
             <h3>12.3 Reclamo e tutela giurisdizionale</h3>
             <p>L'interessato può proporre reclamo al <a href="https://www.garanteprivacy.it" target="_blank" rel="noopener noreferrer">Garante per la protezione dei dati personali</a> o all'autorità di controllo competente ai sensi dell'art. 77 GDPR, senza pregiudizio per il diritto di ricorrere all'autorità giudiziaria.</p>
 
@@ -4291,7 +4306,7 @@ document.addEventListener('DOMContentLoaded', () => {
             <p>Possono essere conservati, con accesso limitato, i dati delle transazioni e le evidenze strettamente necessarie per obblighi fiscali, rimborsi, contestazioni, sicurezza e tutela giuridica, secondo la sezione 9. I backup possono contenere temporaneamente dati già cancellati. La cancellazione MatchWine non elimina l'account Google né comporta automaticamente l'eliminazione dei dati trattati dai fornitori in qualità di titolari autonomi. Il titolare gestisce le richieste verso i propri responsabili e, ove previsto dall'art. 19 GDPR, comunica ai destinatari la rettifica, la cancellazione o la limitazione.</p>
 
             <h2>14. Natura del conferimento dei dati e tutela dei minori</h2>
-            <p>La consultazione dei contenuti gratuiti disponibili senza account non richiede la registrazione. I dati tecnici necessari possono comunque essere trattati per fornire il sito. Il conferimento dei dati identificativi e di autenticazione è necessario per creare e utilizzare l'account. Le domande, i dati degli abbinamenti e le foto sono richiesti soltanto per le relative funzionalità; la partecipazione al quiz e l'utilizzo della chat o della fotocamera sono facoltativi. I dati necessari all'acquisto sono indispensabili per eseguire il pagamento; quelli necessari alla gestione del recesso consentono di identificare la pratica e trasmettere la conferma di ricezione, senza pregiudicare gli altri canali di esercizio del diritto previsti dalla legge; il mancato conferimento dei dati richiesti per una specifica funzione può impedirne l'erogazione. Il consenso a eventuali finalità promozionali è sempre facoltativo.</p>
+            <p>La consultazione dei contenuti gratuiti disponibili senza account non richiede la registrazione. I dati tecnici necessari possono comunque essere trattati per fornire il sito. Il conferimento dei dati identificativi e di autenticazione è necessario per creare e utilizzare l'account. Le domande, i dati degli abbinamenti e le foto sono richiesti soltanto per le relative funzionalità; la partecipazione al quiz e l'utilizzo della chat o della fotocamera sono facoltativi. Anche la dettatura vocale è facoltativa: negare o revocare il permesso al microfono non impedisce l'utilizzo della chat mediante testo digitato. I dati necessari all'acquisto sono indispensabili per eseguire il pagamento; quelli necessari alla gestione del recesso consentono di identificare la pratica e trasmettere la conferma di ricezione, senza pregiudicare gli altri canali di esercizio del diritto previsti dalla legge; il mancato conferimento dei dati richiesti per una specifica funzione può impedirne l'erogazione. Il consenso a eventuali finalità promozionali è sempre facoltativo.</p>
             <h3>14.1 Minori</h3>
             <p>Per la natura enologica dei contenuti, MatchWine si rivolge a un pubblico adulto e non è concepito per raccogliere intenzionalmente dati di minori. L'autenticazione Google non costituisce di per sé una verifica della maggiore età. Se emergono dati riferiti a minori, il titolare valuta la liceità del trattamento tenendo conto dell'età, della capacità di agire e delle tutele applicabili, adottando le misure necessarie, inclusa la cancellazione ove dovuta. L'interessato o chi esercita la responsabilità genitoriale può contattare il titolare. Eventuali limiti di accesso e acquisto saranno disciplinati nei Termini e Condizioni nel rispetto della legge.</p>
 
@@ -4723,10 +4738,18 @@ function showMatchWineNotice(message) {
 #mwPurchasesDialog .mw-purchase-card { border:1px solid #e8d9bd; background:white; border-radius:14px; padding:12px; margin:9px 0; font-size:12px; line-height:1.55; }
 #mwPurchasesDialog .mw-purchase-action { display:block; width:100%; min-height:44px; margin-top:8px; border:1px solid #520d1a; border-radius:10px; padding:8px; font-size:12px; font-weight:600; background:#520d1a; color:white; }
 #mwPurchasesDialog .mw-purchase-action:disabled { opacity:.5; }
+#mwPurchasesDialog .mw-withdrawal-action { background:#fffdf8; color:#520d1a; border-color:#a37f37; }
+#mwPurchasesDialog .mw-withdrawal-form { margin-top:10px; padding:12px; border:1px solid #e8d9bd; border-radius:12px; background:#fcfaf5; }
+#mwPurchasesDialog .mw-withdrawal-form label { display:block; font-weight:600; margin-top:8px; }
+#mwPurchasesDialog .mw-withdrawal-form input { width:100%; min-height:44px; margin:4px 0 8px; padding:8px; border:1px solid #a37f37; border-radius:8px; background:white; color:#520d1a; font-size:16px; }
+#mwPurchasesDialog .mw-withdrawal-form p { margin:6px 0; overflow-wrap:anywhere; }
+#mwPurchasesDialog .mw-withdrawal-form [hidden], #mwPurchasesDialog [hidden] { display:none!important; }
+#mwPurchasesNotice:not(:empty) { padding:10px; margin:8px 0; border:1px solid #d4af37; border-radius:10px; font-size:12px; overflow-wrap:anywhere; }
 </style>
 <dialog id="mwPurchasesDialog" aria-labelledby="mwPurchasesTitle">
     <div class="flex items-center justify-between gap-2 mb-3"><h2 id="mwPurchasesTitle" class="font-serif font-bold text-2xl">I miei acquisti</h2><form method="dialog"><button type="submit" aria-label="Chiudi" class="text-2xl px-3">×</button></form></div>
     <p id="mwPurchasesBalance" class="text-xs mb-3"></p>
+    <p id="mwPurchasesNotice" role="status" aria-live="polite"></p>
     <div id="mwPurchasesList" aria-live="polite"></div>
     <button type="button" onclick="mwLoadPurchases()" class="text-xs underline mt-3">Aggiorna acquisti</button>
     <p class="text-xs mt-3">Per assistenza o una copia del contratto: <a class="underline" href="mailto:info@matchwine.it">info@matchwine.it</a>.</p>
@@ -4734,6 +4757,10 @@ function showMatchWineNotice(message) {
 <script>
 var mwCreditState = {owner:null,pending:0};
 var mwPurchasesRevision = 0;
+// Keep the customer-facing withdrawal flow disabled until the controlled end-to-end test.
+const MW_WITHDRAWAL_ENABLED = false;
+const MW_WITHDRAWAL_LOCAL_PREVIEW = ['localhost','127.0.0.1'].includes(location.hostname);
+const mwWithdrawalInFlight = new Set();
 async function mwRefreshAvailableCredits(user) {
     const label = document.getElementById('creditsCount');
     if (!user || currentUser?.id !== user.id) return null;
@@ -4743,7 +4770,7 @@ async function mwRefreshAvailableCredits(user) {
         const b = data[0];
         if (currentUser?.id !== user.id) return null;
         mwCreditState = {owner:user.id,pending:Number(b.pending_credits)};
-        if (label) { label.textContent = isUserPremium ? 'Premium' : `${b.available_credits} Crediti`; label.title = mwCreditState.pending ? `${b.pending_credits} crediti in attesa di conferma contrattuale` : 'Crediti utilizzabili'; }
+        if (label) { label.textContent = isUserPremium ? 'Premium' : `${b.available_credits} Crediti`; label.title = mwCreditState.pending ? `${b.pending_credits} crediti in attesa di disponibilità` : 'Crediti utilizzabili'; }
         return b;
     } catch (e) {
         if (currentUser?.id === user.id) { mwCreditState = {owner:user.id,pending:0}; if(label) { label.textContent='Saldo non disponibile'; label.title=''; } }
@@ -4752,13 +4779,69 @@ async function mwRefreshAvailableCredits(user) {
 }
 function mwOpenPurchases() {
     if (!currentUser) { showMatchWineNotice('Accedi per consultare i tuoi acquisti.'); return; }
-    closeProfileModal(); closePlansModal();
+    closeProfileModal(); closePlansModal(); closePaywall();
     const dialog = document.getElementById('mwPurchasesDialog');
-    if (!dialog.open) dialog.showModal();
+    if (!dialog.open) { document.getElementById('mwPurchasesNotice').textContent=''; dialog.showModal(); }
     mwLoadPurchases();
 }
 function mwPurchaseText(parent, text, tag='p') { const el=document.createElement(tag); el.textContent=text; parent.appendChild(el); return el; }
 function mwPurchaseDate(value) { const d = new Date(value); return value && Number.isFinite(d.getTime()) ? d.toLocaleString('it-IT',{timeZone:'Europe/Rome'}) : 'Non disponibile'; }
+function mwWithdrawalDeadlineDate(value) {
+    const deadline = Date.parse(value);
+    if (!Number.isFinite(deadline)) return 'Non disponibile';
+    // The stored deadline is exclusive: show the last valid minute in Rome.
+    return new Date(deadline - 1).toLocaleString('it-IT', {timeZone:'Europe/Rome', day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit'});
+}
+function mwRenderWithdrawal(card, purchase, user, revision) {
+    if (purchase.withdrawal_requested_at) mwPurchaseText(card,`Richiesta presentata il: ${mwPurchaseDate(purchase.withdrawal_requested_at)}`);
+    if (purchase.can_request_withdrawal !== true || (!MW_WITHDRAWAL_ENABLED && !MW_WITHDRAWAL_LOCAL_PREVIEW)) return;
+    const paymentId=String(purchase.payment_id);
+    if (!/^[1-9][0-9]{0,18}$/.test(paymentId) || (typeof purchase.payment_id==='number' && !Number.isSafeInteger(purchase.payment_id))) return;
+    const isCurrent=()=>currentUser?.id===user.id && revision===mwPurchasesRevision && document.getElementById('mwPurchasesDialog').open;
+    const key=`${user.id}:${paymentId}`;
+    const open=document.createElement('button'); open.type='button'; open.className='mw-purchase-action mw-withdrawal-action'; open.textContent='Esercita il diritto di recesso'; open.setAttribute('aria-expanded','false'); card.appendChild(open);
+    const form=document.createElement('form'); form.className='mw-withdrawal-form'; form.hidden=true; card.appendChild(form);
+    const formId=`mwWithdrawal-${paymentId}`; form.id=formId; open.setAttribute('aria-controls',formId);
+    mwPurchaseText(form,'Dichiarazione di recesso','strong');
+    const amount=new Intl.NumberFormat('it-IT',{style:'currency',currency:'EUR'}).format(purchase.amount_cents/100);
+    mwPurchaseText(form,`Con la presente comunico il recesso dal contratto relativo all'acquisto MW-${paymentId} (${purchase.purchased_credits} crediti, ${amount}).`);
+    const label=document.createElement('label'); label.htmlFor=`${formId}-name`; label.textContent='Nome e cognome'; form.appendChild(label);
+    const name=document.createElement('input'); name.id=label.htmlFor; name.type='text'; name.autocomplete='name'; name.required=true; name.maxLength=200; form.appendChild(name);
+    const email=typeof user.email==='string' ? user.email.trim() : '';
+    mwPurchaseText(form,email ? `Recapito elettronico associato all'account per la ricevuta: ${email}` : 'Recapito elettronico non disponibile. Contatta l’assistenza.');
+    mwPurchaseText(form,'La richiesta riguarda solo questa ricarica. I crediti residui interessati saranno bloccati; la ricevuta del recesso non costituisce conferma del rimborso.');
+    const help=mwPurchaseText(form,'Per un recapito diverso o per assistenza: '); const mail=document.createElement('a'); mail.href='mailto:info@matchwine.it'; mail.className='underline'; mail.textContent='info@matchwine.it'; help.appendChild(mail);
+    const confirm=document.createElement('button'); confirm.type='submit'; confirm.className='mw-purchase-action'; confirm.textContent='Conferma recesso'; form.appendChild(confirm);
+    const cancel=document.createElement('button'); cancel.type='button'; cancel.className='mw-purchase-action mw-withdrawal-action'; cancel.textContent='Annulla'; form.appendChild(cancel);
+    const feedback=mwPurchaseText(form,''); feedback.setAttribute('role','status');
+    const canSubmit=()=>MW_WITHDRAWAL_ENABLED && ['https://matchwine.it','https://www.matchwine.it'].includes(location.origin) && !!email;
+    const update=()=>{confirm.disabled=!canSubmit() || !name.value.trim() || mwWithdrawalInFlight.has(key);};
+    name.addEventListener('input',update); update();
+    if (!canSubmit()) feedback.textContent=MW_WITHDRAWAL_LOCAL_PREVIEW ? 'Anteprima locale: invio non abilitato.' : 'Invio non disponibile. Puoi contattare l’assistenza.';
+    open.onclick=()=>{if(!isCurrent())return; form.hidden=false; open.setAttribute('aria-expanded','true'); open.hidden=true; name.focus();};
+    cancel.onclick=()=>{if(mwWithdrawalInFlight.has(key))return;form.hidden=true;name.value='';open.hidden=false;open.setAttribute('aria-expanded','false');update();open.focus();};
+    form.addEventListener('submit',async(event)=>{
+        event.preventDefault();
+        if(!isCurrent() || !canSubmit() || mwWithdrawalInFlight.has(key))return;
+        const requesterName=name.value.trim();
+        if(!requesterName || [...requesterName].length>200 || /[\u0000-\u001f\u007f]/.test(requesterName)){feedback.textContent='Inserisci un nome valido.';return;}
+        mwWithdrawalInFlight.add(key); update(); name.disabled=true; cancel.disabled=true; feedback.textContent='Invio della dichiarazione…';
+        const controller=new AbortController(); const timer=setTimeout(()=>controller.abort(),30000);
+        try {
+            const {data:{session}}=await supabaseClient.auth.getSession();
+            if(!isCurrent() || !session?.access_token || session.user.id!==user.id || session.user.email!==email) throw new Error('Sessione o recapito cambiato. Aggiorna gli acquisti.');
+            const res=await fetch(`${SUPABASE_URL}/functions/v1/matchwine-submit-withdrawal`,{method:'POST',headers:{Authorization:`Bearer ${session.access_token}`,apikey:SUPABASE_ANON_KEY,'Content-Type':'application/json'},body:JSON.stringify({payment_id:paymentId,requester_name:requesterName,confirmed:true}),cache:'no-store',signal:controller.signal});
+            const result=await res.json().catch(()=>null);
+            if(!res.ok || !result || typeof result.request_id!=='string' || typeof result.received_at!=='string' || !Number.isFinite(Date.parse(result.received_at)) || typeof result.already_received!=='boolean' || typeof result.manual_review_required!=='boolean') throw new Error('Ricezione non confermata. Aggiorna gli acquisti prima di riprovare, oppure contatta info@matchwine.it.');
+            if(!isCurrent())return;
+            const notice=document.getElementById('mwPurchasesNotice');
+            notice.textContent=`${result.already_received?'Dichiarazione già registrata':'Dichiarazione di recesso registrata'} — MW-${paymentId}, ${mwPurchaseDate(result.received_at)}. Riferimento: ${result.request_id}. La ricevuta via email è gestita separatamente. Il rimborso non è ancora confermato.${result.manual_review_required?' Il blocco dei crediti richiede una verifica.':''}`;
+            await mwLoadPurchases();
+        } catch(err) {
+            if(isCurrent())feedback.textContent=err?.name==='AbortError'?'Ricezione non confermata. Aggiorna gli acquisti prima di riprovare, oppure contatta info@matchwine.it.':(err?.message==='Sessione o recapito cambiato. Aggiorna gli acquisti.'?err.message:'Ricezione non confermata. Aggiorna gli acquisti prima di riprovare, oppure contatta info@matchwine.it.');
+        } finally {clearTimeout(timer);mwWithdrawalInFlight.delete(key);name.disabled=false;cancel.disabled=false;update();}
+    });
+}
 async function mwLoadPurchases() {
     const revision = ++mwPurchasesRevision;
     const user = currentUser;
@@ -4770,10 +4853,12 @@ async function mwLoadPurchases() {
     try {
         const [history,status,b] = await Promise.all([supabaseClient.rpc('matchwine_get_purchase_history'),supabaseClient.rpc('matchwine_get_contract_status'),mwRefreshAvailableCredits(user)]);
         if (revision !== mwPurchasesRevision || currentUser?.id !== user.id) return;
-        if (history.error || status.error || !Array.isArray(history.data) || !Array.isArray(status.data)) throw new Error('Acquisti non disponibili');
+        if (history.error || !Array.isArray(history.data)) throw new Error('Acquisti non disponibili');
+        const contractStatusAvailable=!status.error && Array.isArray(status.data);
         balance.textContent = b ? `Crediti utilizzabili: ${b.available_credits} · In attesa: ${b.pending_credits}` : 'Saldo non disponibile.';
+        if (b && Number(b.pending_credits) > 0) balance.textContent += '. I crediti possono essere in attesa della conferma contrattuale, della scadenza del periodo di recesso (avvio differito) o della risoluzione di una richiesta di recesso.';
         list.replaceChildren();
-        const statuses = new Map(status.data.map(x=>[String(x.payment_id),x]));
+        const statuses = new Map((contractStatusAvailable?status.data:[]).map(x=>[String(x.payment_id),x]));
         if (!history.data.length) { mwPurchaseText(list,'Non risultano acquisti.'); return; }
         for (const purchase of history.data) {
             const id = Number(purchase.payment_id);
@@ -4784,10 +4869,15 @@ async function mwLoadPurchases() {
             mwPurchaseText(card,`Crediti residui: ${purchase.remaining_credits}`);
             const labels={paid:'Pagato',refunded:'Rimborsato',partially_refunded:'Rimborsato parzialmente',disputed:'Contestato'};
             mwPurchaseText(card,`Stato: ${labels[purchase.payment_status] || purchase.payment_status}`);
-            if(purchase.withdrawal_deadline) mwPurchaseText(card,`Termine ordinario di recesso: ${mwPurchaseDate(purchase.withdrawal_deadline)}`);
-            if(purchase.withdrawal_status) mwPurchaseText(card,`Stato della richiesta di recesso: ${purchase.withdrawal_status}`);
+            if(purchase.withdrawal_deadline) mwPurchaseText(card,`Termine ordinario di recesso: ${mwWithdrawalDeadlineDate(purchase.withdrawal_deadline)}`);
+            if(purchase.withdrawal_status) {
+                const withdrawalLabels = {received:'Richiesta ricevuta',refunded:'Rimborso completato',refund_prepared:'Rimborso predisposto',refund_pending:'Rimborso in corso',manual_review:'In verifica',resolved:'Conclusa',rejected:'Non accolta'};
+                mwPurchaseText(card,`Stato della richiesta di recesso: ${withdrawalLabels[purchase.withdrawal_status] || 'In verifica'}`);
+            }
+            mwRenderWithdrawal(card,purchase,user,revision);
+            if (!contractStatusAvailable) { mwPurchaseText(card,'Stato della conferma contrattuale non disponibile. Aggiorna gli acquisti o contatta l’assistenza.'); continue; }
             if (!st || !st.confirmation_required) { mwPurchaseText(card,'Per la documentazione di questo acquisto precedente, contatta l’assistenza.'); continue; }
-            mwPurchaseText(card,st.delivered_at ? `Ricezione registrata: ${mwPurchaseDate(st.delivered_at)}` : 'I crediti di questa ricarica sono in attesa della conferma contrattuale.');
+            mwPurchaseText(card,st.delivered_at ? `Ricezione registrata: ${mwPurchaseDate(st.delivered_at)}` : 'La conferma contrattuale viene inviata automaticamente via email. In attesa della registrazione della ricezione, i crediti di questa ricarica non sono ancora utilizzabili.');
             if (!Number.isSafeInteger(id) || id<1) { mwPurchaseText(card,'Riferimento non disponibile. Contatta l’assistenza.'); continue; }
             const download = document.createElement('button'); download.type='button'; download.className='mw-purchase-action'; download.textContent='Scarica conferma contrattuale PDF'; card.appendChild(download);
             const feedback=mwPurchaseText(card,''); feedback.setAttribute('role','status');
@@ -4819,7 +4909,7 @@ async function mwLoadPurchases() {
         }
     } catch(e) { if(revision===mwPurchasesRevision && currentUser?.id===user.id) { list.replaceChildren(); mwPurchaseText(list,'Impossibile caricare gli acquisti. Riprova.'); } }
 }
-document.getElementById('mwPurchasesDialog').addEventListener('close',()=>{++mwPurchasesRevision;document.getElementById('mwPurchasesList').replaceChildren();});
+document.getElementById('mwPurchasesDialog').addEventListener('close',()=>{++mwPurchasesRevision;document.getElementById('mwPurchasesList').replaceChildren();document.getElementById('mwPurchasesNotice').textContent='';});
 supabaseClient.auth.onAuthStateChange((_event, session)=>{if(!session?.user || (mwCreditState.owner && mwCreditState.owner!==session.user.id)){mwCreditState={owner:null,pending:0};const dialog=document.getElementById('mwPurchasesDialog');if(dialog.open)dialog.close();}});
 </script>
 
@@ -4856,8 +4946,8 @@ supabaseClient.auth.onAuthStateChange((_event, session)=>{if(!session?.user || (
     <label class="mw-consent-choice"><input type="radio" name="mwExecutionChoice" id="mwExecuteNow" value="immediate"><span>Richiedo che l'esecuzione del servizio inizi durante il periodo di recesso.</span></label>
     <label class="mw-consent-choice"><input type="radio" name="mwExecutionChoice" id="mwExecuteLater" value="deferred"><span>Preferisco iniziare dopo la scadenza del periodo di recesso.</span></label>
     <label class="mw-consent-choice" id="mwLossConsentRow" hidden><input type="checkbox" id="mwLossConsent"><span>Prendo atto che perderò il diritto di recesso soltanto dopo la completa esecuzione del servizio.</span></label>
-    <p class="text-xs leading-relaxed" id="mwDeferredNotice" hidden>L'acquisto con avvio differito non è ancora abilitato. Puoi annullare senza alcun pagamento.</p>
-    <p class="text-xs leading-relaxed mt-2">Dopo il pagamento, riceverai la conferma contrattuale in PDF; la ricarica resterà non utilizzabile fino alla registrazione della ricezione.</p>
+    <p class="text-xs leading-relaxed" id="mwDeferredNotice" hidden>Con l'avvio differito, i crediti acquistati saranno utilizzabili soltanto dopo la scadenza del periodo di recesso e la registrazione della ricezione del PDF, fatte salve eventuali richieste di recesso o altre cause di blocco.</p>
+    <p class="text-xs leading-relaxed mt-2">Dopo il pagamento, la conferma contrattuale in PDF sarà inviata automaticamente via email e resterà disponibile nella sezione «I miei acquisti». I crediti non saranno utilizzabili prima della registrazione della ricezione e, in caso di avvio differito, della scadenza del periodo di recesso.</p>
   </section>
   <p id="mwConsentFeedback" class="text-xs leading-relaxed mt-2" role="status" aria-live="polite"></p>
   <button type="button" id="mwConsentContinue" class="mw-consent-next" disabled>Accetta e continua</button>
@@ -4865,8 +4955,10 @@ supabaseClient.auth.onAuthStateChange((_event, session)=>{if(!session?.user || (
 </dialog>
 <script>
 const MW_CONTRACT_VERSION = '2026-12-08';
-// Il backend attuale richiede l'esecuzione immediata: attivare solo dopo adeguamento e test SQL/Checkout.
-const MW_DEFERRED_EXECUTION_ENABLED = false;
+// Prelancio: riabilitare solo dopo il collaudo del backend Live.
+const MW_LIVE_PAYMENTS_ENABLED = false;
+// Consente entrambe le scelte contrattuali. Il blocco dei pagamenti rimane gestito dal server.
+const MW_DEFERRED_EXECUTION_ENABLED = true;
 const MW_CONTRACT_PLANS = Object.freeze({credits_10:{credits:10,cents:100},credits_25:{credits:25,cents:200},credits_100:{credits:100,cents:500},credits_300:{credits:300,cents:1000}});
 const mwConsentDialog = document.getElementById('mwLegalConsentDialog');
 const mwConsentEl = id => document.getElementById(id);
@@ -4881,7 +4973,7 @@ function mwSyncConsent() {
     const deferred = mwConsentEl('mwExecuteLater').checked;
     if (!immediate) mwConsentEl('mwLossConsent').checked=false;
     mwConsentEl('mwLossConsentRow').hidden=!purchase || !immediate;
-    mwConsentEl('mwDeferredNotice').hidden=!purchase || !deferred || MW_DEFERRED_EXECUTION_ENABLED;
+    mwConsentEl('mwDeferredNotice').hidden=!purchase || !deferred;
     mwConsentEl('mwConsentContinue').disabled=mwConsentBusy || !mwConsentFlow || (purchase ? !(immediate && mwConsentEl('mwLossConsent').checked || deferred && MW_DEFERRED_EXECUTION_ENABLED) : !(mwConsentEl('mwAdultConsent').checked && mwConsentEl('mwTermsConsent').checked));
     mwConsentEl('mwConsentCancel').disabled=mwConsentBusy;
     for (const input of mwConsentDialog.querySelectorAll('input')) input.disabled=mwConsentBusy;
@@ -4921,6 +5013,7 @@ async function mwCheckCurrentTerms() {
     return data;
 }
 async function mwBeginLegalPurchase(plan) {
+    if (!MW_LIVE_PAYMENTS_ENABLED) { showMatchWineNotice('Le ricariche saranno disponibili a breve.'); return; }
     if(!currentUser){showToast('Effettua l’accesso con Google per procedere con l’acquisto.');loginWithGoogle();return;}
     if(!Object.prototype.hasOwnProperty.call(MW_CONTRACT_PLANS,plan)){showMatchWineNotice('Piano non valido.');return;}
     if(mwConsentOpening || mwConsentBusy || mwConsentFlow) return;
@@ -4960,6 +5053,7 @@ async function mwContinueConsent() {
             if(flow.plan) mwShowConsentStage('purchase');
             else {mwConsentFlow=null;mwConsentDialog.close();showToast('Termini e Condizioni accettati.');}
         } else {
+            if (!MW_LIVE_PAYMENTS_ENABLED) throw new Error('Le ricariche saranno disponibili a breve.');
             const immediate=mwConsentEl('mwExecuteNow').checked && mwConsentEl('mwLossConsent').checked;
             const deferred=mwConsentEl('mwExecuteLater').checked && MW_DEFERRED_EXECUTION_ENABLED;
             if(!immediate && !deferred) return;
@@ -4980,15 +5074,29 @@ mwConsentDialog.addEventListener('change',mwSyncConsent);
 mwConsentDialog.addEventListener('cancel',e=>{e.preventDefault();mwCancelConsent();});
 mwConsentEl('mwConsentContinue').addEventListener('click',mwContinueConsent);
 mwConsentEl('mwConsentCancel').addEventListener('click',mwCancelConsent);
+// Stripe's configured success URL includes ?mw_checkout=success.
+// This is only a navigation hint. The authoritative payment status is read from Supabase.
+let mwCheckoutReturnPending = new URL(location.href).searchParams.get('mw_checkout') === 'success';
+function mwHandleCheckoutReturn(userId) {
+    if (!mwCheckoutReturnPending || !userId || currentUser?.id !== userId) return false;
+    if (mwLegalActive || mwConsentDialog.open) return false;
+    mwOpenPurchases();
+    document.getElementById('mwPurchasesNotice').textContent = 'Rientro dal pagamento Stripe. Dopo la verifica del pagamento, il PDF contrattuale viene preparato e inviato automaticamente via email. Lo trovi anche qui, in I miei acquisti. Per registrare la ricezione, scarica il PDF e confermala; in caso di esecuzione differita, attendi anche la scadenza del periodo di recesso. Se il nuovo acquisto non compare ancora, premi Aggiorna acquisti.';
+    mwCheckoutReturnPending = false;
+    const clean = new URL(location.href);
+    clean.searchParams.delete('mw_checkout');
+    history.replaceState(history.state, '', clean.pathname + clean.search + clean.hash);
+    return true;
+}
 supabaseClient.auth.onAuthStateChange((_event,session)=>{
     const id=session?.user?.id || null;
     if(!id || (mwConsentFlow && mwConsentFlow.owner!==id)){
         mwConsentFlow=null;mwConsentResume=null;mwLegalAutoOwner=null;
         if(mwConsentDialog.open)mwConsentDialog.close();
     }
-    if(id) setTimeout(()=>mwCheckLegalAfterLogin(id),0);
+    if(id) setTimeout(()=>{if(!mwHandleCheckoutReturn(id)) mwCheckLegalAfterLogin(id);},0);
 });
-if(currentUser) setTimeout(()=>mwCheckLegalAfterLogin(currentUser?.id),0);
+if(currentUser) setTimeout(()=>{const id=currentUser?.id;if(!mwHandleCheckoutReturn(id)) mwCheckLegalAfterLogin(id);},0);
 </script>
 
 </body>
