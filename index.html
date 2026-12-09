@@ -4765,7 +4765,7 @@ function showMatchWineNotice(message) {
 var mwCreditState = {owner:null,pending:0};
 var mwPurchasesRevision = 0;
 // Keep the customer-facing withdrawal flow disabled until the controlled end-to-end test.
-const MW_WITHDRAWAL_ENABLED = false;
+const MW_WITHDRAWAL_ENABLED = true;
 const MW_WITHDRAWAL_LOCAL_PREVIEW = ['localhost','127.0.0.1'].includes(location.hostname);
 const mwWithdrawalInFlight = new Set();
 async function mwRefreshAvailableCredits(user) {
@@ -4955,7 +4955,7 @@ supabaseClient.auth.onAuthStateChange((_event, session)=>{if(!session?.user || (
 <script>
 const MW_CONTRACT_VERSION = '2026-12-09';
 // Prelancio: riabilitare solo dopo il collaudo del backend Live.
-const MW_LIVE_PAYMENTS_ENABLED = false;
+const MW_LIVE_PAYMENTS_ENABLED = true;
 // Consente entrambe le scelte contrattuali. Il blocco dei pagamenti rimane gestito dal server.
 const MW_DEFERRED_EXECUTION_ENABLED = true;
 const MW_CONTRACT_PLANS = Object.freeze({credits_10:{credits:10,cents:100},credits_25:{credits:25,cents:200},credits_100:{credits:100,cents:500},credits_300:{credits:300,cents:1000}});
