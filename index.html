@@ -1241,6 +1241,19 @@
             caricaCuriositaDelGiorno();
         }
 
+        // Dati esterni: escaping per i soli contesti HTML testuali e attributi quotati.
+        function mwEscapeHtml(value) {
+            return String(value ?? '').replace(/[&<>"']/g, ch => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            })[ch]);
+        }
+        function mwSafePercent(value, fallback) {
+            const raw = String(value ?? '').trim();
+            if (!/^\d+(?:\.\d+)?%$/.test(raw)) return fallback;
+            const amount = Number(raw.slice(0, -1));
+            return Number.isFinite(amount) && amount >= 0 && amount <= 100 ? raw : fallback;
+        }
+
         let currentUser = null;
 
         async function initAuth() {
@@ -1505,16 +1518,19 @@ async function confirmAccountDeletion() {
                     html += `
                         <div class="bg-[#fdfbf7] p-2.5 rounded-xl border border-[#d4af37]/30 flex items-center justify-between gap-2">
                             <div class="min-w-0 flex-1">
-                                <p class="font-serif font-bold text-xs text-wine-900 truncate">${item.dish_name}</p>
-                                <p class="text-[10px] text-stone-500 font-serif italic truncate">🍷 ${item.wine_name}</p>
+                                <p class="font-serif font-bold text-xs text-wine-900 truncate">${mwEscapeHtml(item.dish_name)}</p>
+                                <p class="text-[10px] text-stone-500 font-serif italic truncate">🍷 ${mwEscapeHtml(item.wine_name)}</p>
                             </div>
-                            <button onclick="removeFavorite('${item.id}')" class="text-stone-400 hover:text-rose-700 p-1 transition-colors cursor-pointer shrink-0" title="Rimuovi">
+                            <button data-mw-remove-favorite="${mwEscapeHtml(item.id)}" class="text-stone-400 hover:text-rose-700 p-1 transition-colors cursor-pointer shrink-0" title="Rimuovi">
                                 <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
                             </button>
                         </div>
                     `;
                 });
                 container.innerHTML = html;
+                container.querySelectorAll('[data-mw-remove-favorite]').forEach(button => {
+                    button.addEventListener('click', () => removeFavorite(button.dataset.mwRemoveFavorite));
+                });
                 if (window.lucide) lucide.createIcons();
             } catch (err) {
                 console.warn("Errore caricamento preferiti:", err);
@@ -1920,9 +1936,9 @@ async function loadLeaderboardData(type) {
                 <div class="flex items-center justify-between p-2 rounded-xl bg-stone-50/70 border border-stone-200/60">
                     <div class="flex items-center gap-2.5">
                         ${rankBadge}
-                        <span class="font-serif font-bold text-xs text-wine-900">${name}</span>
+                        <span class="font-serif font-bold text-xs text-wine-900">${mwEscapeHtml(name)}</span>
                     </div>
-                    <span class="text-[10px] font-serif font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200/50">✦ ${points} pt</span>
+                    <span class="text-[10px] font-serif font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200/50">✦ ${mwEscapeHtml(points)} pt</span>
                 </div>
             `;
         });
@@ -2007,10 +2023,13 @@ async function loadLeaderboardData(type) {
                                 let html = '';
                                 const uniqueDishes = [...new Set(data.map(i => i.dish_name))];
                                 uniqueDishes.slice(0, 3).forEach(dishName => {
-                                    html += `<div onclick="selectSuggestedItem('${dishName.replace(/'/g, "\\'")}')" class="px-4 py-3 text-xs font-medium text-stone-700 hover:bg-stone-100 hover:text-wine-900 cursor-pointer transition-colors border-b border-stone-200 last:border-none flex items-center justify-between">
-                                        <span>${dishName}</span><i data-lucide="arrow-up-left" class="w-3.5 h-3.5 text-stone-400"></i></div>`;
+                                    html += `<div data-mw-suggestion="${mwEscapeHtml(dishName)}" class="px-4 py-3 text-xs font-medium text-stone-700 hover:bg-stone-100 hover:text-wine-900 cursor-pointer transition-colors border-b border-stone-200 last:border-none flex items-center justify-between">
+                                        <span>${mwEscapeHtml(dishName)}</span><i data-lucide="arrow-up-left" class="w-3.5 h-3.5 text-stone-400"></i></div>`;
                                 });
                                 dropdownEl.innerHTML = html;
+                                dropdownEl.querySelectorAll('[data-mw-suggestion]').forEach(item => {
+                                    item.addEventListener('click', () => selectSuggestedItem(item.dataset.mwSuggestion));
+                                });
                                 dropdownEl.classList.remove('hidden');
                                 if (window.lucide) lucide.createIcons();
                             } else {
@@ -2028,10 +2047,13 @@ async function loadLeaderboardData(type) {
                                 let html = '';
                                 const uniqueWines = [...new Set(data.map(i => i.wine_name).filter(Boolean))];
                                 uniqueWines.slice(0, 3).forEach(wineName => {
-                                    html += `<div onclick="selectSuggestedItem('${wineName.replace(/'/g, "\\'")}')" class="px-4 py-3 text-xs font-medium text-stone-700 hover:bg-stone-100 hover:text-wine-900 cursor-pointer transition-colors border-b border-stone-200 last:border-none flex items-center justify-between">
-                                        <span>${wineName}</span><i data-lucide="arrow-up-left" class="w-3.5 h-3.5 text-stone-400"></i></div>`;
+                                    html += `<div data-mw-suggestion="${mwEscapeHtml(wineName)}" class="px-4 py-3 text-xs font-medium text-stone-700 hover:bg-stone-100 hover:text-wine-900 cursor-pointer transition-colors border-b border-stone-200 last:border-none flex items-center justify-between">
+                                        <span>${mwEscapeHtml(wineName)}</span><i data-lucide="arrow-up-left" class="w-3.5 h-3.5 text-stone-400"></i></div>`;
                                 });
                                 dropdownEl.innerHTML = html;
+                                dropdownEl.querySelectorAll('[data-mw-suggestion]').forEach(item => {
+                                    item.addEventListener('click', () => selectSuggestedItem(item.dataset.mwSuggestion));
+                                });
                                 dropdownEl.classList.remove('hidden');
                                 if (window.lucide) lucide.createIcons();
                             } else {
@@ -2761,7 +2783,7 @@ if (welcomeDescEl) {
 
                     return `
                     <div class="notebook-sheet p-4 sm:p-5 space-y-3.5">
-                        <button onclick="saveToFavorites('${cleanDishName.replace(/'/g, "\\'")}', '${(wineTitle || parts.winery).replace(/'/g, "\\'")}', this)" class="absolute top-4 right-4 text-[#520d1a] hover:opacity-75 transition-all cursor-pointer p-1" title="Salva nei preferiti">
+                        <button data-mw-favorite-dish="${mwEscapeHtml(cleanDishName)}" data-mw-favorite-wine="${mwEscapeHtml(wineTitle || parts.winery)}" class="absolute top-4 right-4 text-[#520d1a] hover:opacity-75 transition-all cursor-pointer p-1" title="Salva nei preferiti">
                             <span class="text-xl">♥</span>
                         </button>
 
@@ -2783,10 +2805,10 @@ if (welcomeDescEl) {
                                     ${badgeHtml}
                                     <div class="space-y-1">
                                         <div class="font-serif italic font-semibold text-base sm:text-lg text-[#520d1a] leading-tight">
-                                            ${parts.winery}
+                                            ${mwEscapeHtml(parts.winery)}
                                         </div>
                                         <h3 class="font-serif font-semibold uppercase tracking-[0.035em] leading-snug ${String(parts.type || parts.winery).length > 30 ? 'text-[11px] sm:text-[12px]' : 'text-[13px] sm:text-[14px]'} text-[#520d1a]">
-                                            ${parts.type || parts.winery}
+                                            ${mwEscapeHtml(parts.type || parts.winery)}
                                         </h3>
 
                                         ${mwWineTypeLabel(d, searchMode, readerPageIndex)}
@@ -2794,20 +2816,20 @@ if (welcomeDescEl) {
                                         <!-- RIGA TECNICA: VITIGNO • REGIONE • GRADAZIONE -->
                                         ${technicalLine ? `
                                             <div class="pt-1">
-                                                <div class="text-[10px] sm:text-[11px] font-serif font-medium uppercase tracking-[0.015em] leading-relaxed text-[#520d1a]">${technicalLine}</div>
+                                                <div class="text-[10px] sm:text-[11px] font-serif font-medium uppercase tracking-[0.015em] leading-relaxed text-[#520d1a]">${mwEscapeHtml(technicalLine)}</div>
                                             </div>
                                         ` : ''}
                                     </div>
                                 </div>
                                 <p class="text-xs sm:text-sm leading-relaxed font-serif italic text-[#520d1a] font-normal pt-1">
-                                    "${wineDesc || ''}"
+                                    "${mwEscapeHtml(wineDesc || '')}"
                                 </p>
                             </div>
                         </div>
                         <div class="space-y-1.5 pt-2.5 border-t border-[#dcd0bc]/60">
                             <h4 class="text-[9px] uppercase font-bold tracking-widest" style="color: #a37f37;">PERCHÉ FUNZIONA L'ABBINAMENTO</h4>
                             <p class="text-xs sm:text-sm leading-relaxed font-serif italic text-[#520d1a] font-normal">
-                                "${wineMatching || ''}"
+                                "${mwEscapeHtml(wineMatching || '')}"
                             </p>
                         </div>
                         <div class="grid grid-cols-2 gap-3 pt-2 border-t border-[#dcd0bc]/60 items-center">
@@ -2817,7 +2839,7 @@ if (welcomeDescEl) {
                                 </div>
                                 <div class="min-w-0">
                                     <span class="text-[8px] uppercase tracking-wider font-bold block" style="color: #a37f37;">TIPO DI CALICE</span>
-                                    <span class="text-[11px] font-serif font-medium leading-snug block text-[#520d1a]">${displayGlass}</span>
+                                    <span class="text-[11px] font-serif font-medium leading-snug block text-[#520d1a]">${mwEscapeHtml(displayGlass)}</span>
                                 </div>
                             </div>
                             <div class="flex items-center gap-2 text-stone-900">
@@ -2826,7 +2848,7 @@ if (welcomeDescEl) {
                                 </div>
                                 <div class="min-w-0">
                                     <span class="text-[8px] uppercase tracking-wider font-bold block" style="color: #a37f37;">TEMPERATURA</span>
-                                    <span class="text-[11px] font-serif font-medium leading-snug block text-[#520d1a]">${displayTemp}</span>
+                                    <span class="text-[11px] font-serif font-medium leading-snug block text-[#520d1a]">${mwEscapeHtml(displayTemp)}</span>
                                 </div>
                             </div>
                         </div>
@@ -2844,7 +2866,7 @@ if (welcomeDescEl) {
 
                     return `
                     <div class="wine-card-bg p-4 sm:p-5 space-y-4 rounded-[2rem] border border-gold-400/40 shadow-wine-glow text-white relative">
-                        <button onclick="saveToFavorites('${cleanDishName.replace(/'/g, "\\'")}', '${(wineTitle || parts.winery).replace(/'/g, "\\'")}', this)" class="absolute top-4 right-4 text-gold-300 hover:text-white transition-all cursor-pointer p-1" title="Salva nei preferiti">
+                        <button data-mw-favorite-dish="${mwEscapeHtml(cleanDishName)}" data-mw-favorite-wine="${mwEscapeHtml(wineTitle || parts.winery)}" class="absolute top-4 right-4 text-gold-300 hover:text-white transition-all cursor-pointer p-1" title="Salva nei preferiti">
                             <span class="text-xl">♥</span>
                         </button>
 
@@ -2866,28 +2888,28 @@ if (welcomeDescEl) {
                                     <span class="inline-flex px-2.5 py-0.5 rounded-full text-[8px] font-bold uppercase bg-white/10 text-gold-300 border border-gold-400/30 mb-1">SELEZIONE D'ECCELLENZA</span>
                                     <div class="space-y-1">
                                         <div class="font-serif italic font-semibold text-base sm:text-lg text-gold-200 leading-tight">
-                                            ${parts.winery}
+                                            ${mwEscapeHtml(parts.winery)}
                                         </div>
                                         <h3 class="font-serif font-semibold uppercase tracking-[0.035em] leading-snug ${String(parts.type || parts.winery).length > 30 ? 'text-[11px] sm:text-[12px]' : 'text-[13px] sm:text-[14px]'} text-stone-100">
-                                            ${parts.type || parts.winery}
+                                            ${mwEscapeHtml(parts.type || parts.winery)}
                                         </h3>
                                         ${mwWineTypeLabel(d, searchMode, readerPageIndex, true)}
                                         ${technicalLine ? `
                                             <div class="pt-1">
-                                                <div class="text-[10px] sm:text-[11px] font-serif font-medium uppercase tracking-[0.015em] leading-relaxed text-stone-100">${technicalLine}</div>
+                                                <div class="text-[10px] sm:text-[11px] font-serif font-medium uppercase tracking-[0.015em] leading-relaxed text-stone-100">${mwEscapeHtml(technicalLine)}</div>
                                             </div>
                                         ` : ''}
                                     </div>
                                 </div>
                                 <p class="text-xs sm:text-sm leading-relaxed font-serif italic text-stone-100 font-normal pt-1">
-                                    "${wineDesc || ''}"
+                                    "${mwEscapeHtml(wineDesc || '')}"
                                 </p>
                             </div>
                         </div>
                         <div class="space-y-1.5 pt-2.5 border-t border-gold-400/20">
                             <h4 class="text-[9px] uppercase font-bold tracking-widest text-gold-300">MOTIVO DELL'ABBINAMENTO</h4>
                             <p class="text-xs sm:text-sm leading-relaxed font-serif italic text-stone-100 font-normal">
-                                "${wineMatching || ''}"
+                                "${mwEscapeHtml(wineMatching || '')}"
                             </p>
                         </div>
                         <div class="grid grid-cols-2 gap-3 pt-2 border-t border-gold-400/20 items-center">
@@ -2897,7 +2919,7 @@ if (welcomeDescEl) {
                                 </div>
                                 <div class="min-w-0">
                                     <span class="text-[8px] uppercase tracking-wider font-bold block text-gold-300">TIPO DI CALICE</span>
-                                    <span class="text-[11px] font-serif font-medium leading-snug block text-stone-100">${displayGlass}</span>
+                                    <span class="text-[11px] font-serif font-medium leading-snug block text-stone-100">${mwEscapeHtml(displayGlass)}</span>
                                 </div>
                             </div>
                             <div class="flex items-center gap-2 text-stone-100">
@@ -2906,7 +2928,7 @@ if (welcomeDescEl) {
                                 </div>
                                 <div class="min-w-0">
                                     <span class="text-[8px] uppercase tracking-wider font-bold block text-gold-300">TEMPERATURA</span>
-                                    <span class="text-[11px] font-serif font-medium leading-snug block text-stone-100">${displayTemp}</span>
+                                    <span class="text-[11px] font-serif font-medium leading-snug block text-stone-100">${mwEscapeHtml(displayTemp)}</span>
                                 </div>
                             </div>
                         </div>
@@ -2931,11 +2953,11 @@ if (welcomeDescEl) {
                         <div class="flex-1 space-y-2 min-w-0 flex flex-col justify-between">
                             <div>
                                 <h3 class="font-serif font-bold leading-tight tracking-wide text-sm sm:text-base uppercase" style="color: #520d1a;">
-                                    ${capitalizeFirstLetter(cleanDishName)}
+                                    ${mwEscapeHtml(capitalizeFirstLetter(cleanDishName))}
                                 </h3>
                             </div>
                             <p class="text-xs sm:text-sm leading-relaxed font-serif italic text-[#520d1a] font-normal pt-1">
-                                ${d.description || 'Piatto d\'eccellenza della tradizione enogastronomica.'}
+                                ${mwEscapeHtml(d.description || 'Piatto d\'eccellenza della tradizione enogastronomica.')}
                             </p>
                         </div>
                     </div>
@@ -2947,9 +2969,9 @@ if (welcomeDescEl) {
                                     <img src="images/grassezza.png" alt="Grassezza" class="w-3.5 h-3.5 object-contain" />
                                     <span class="text-[9px] sm:text-[10px] font-serif font-bold text-wine-900 leading-tight">Grassezza</span>
                                 </div>
-                                <span class="text-[11px] sm:text-xs font-bold text-stone-900 block leading-none mb-1.5">${d.fat_text || 'Alta'}</span>
+                                <span class="text-[11px] sm:text-xs font-bold text-stone-900 block leading-none mb-1.5">${mwEscapeHtml(d.fat_text || 'Alta')}</span>
                                 <div class="w-full bg-stone-200 h-1 rounded-full overflow-hidden">
-                                    <div class="bg-[#a37f37] h-full rounded-full" style="width: ${d.fat_val || '75%'}"></div>
+                                    <div class="bg-[#a37f37] h-full rounded-full" style="width: ${mwSafePercent(d.fat_val, '75%')}"></div>
                                 </div>
                             </div>
                             <div class="flex flex-col items-center justify-center px-1 border-r border-[#dcd0bc]/50 last:border-none">
@@ -2957,9 +2979,9 @@ if (welcomeDescEl) {
                                     <img src="images/succulenza.png" alt="Succulenza" class="w-3.5 h-3.5 object-contain" />
                                     <span class="text-[9px] sm:text-[10px] font-serif font-bold text-wine-900 leading-tight">Succulenza</span>
                                 </div>
-                                <span class="text-[11px] sm:text-xs font-bold text-stone-900 block leading-none mb-1.5">${d.juiciness_text || 'Media'}</span>
+                                <span class="text-[11px] sm:text-xs font-bold text-stone-900 block leading-none mb-1.5">${mwEscapeHtml(d.juiciness_text || 'Media')}</span>
                                 <div class="w-full bg-stone-200 h-1 rounded-full overflow-hidden">
-                                    <div class="bg-[#a37f37] h-full rounded-full" style="width: ${d.juiciness_val || '60%'}"></div>
+                                    <div class="bg-[#a37f37] h-full rounded-full" style="width: ${mwSafePercent(d.juiciness_val, '60%')}"></div>
                                 </div>
                             </div>
                             <div class="flex flex-col items-center justify-center px-1 border-r border-[#dcd0bc]/50 last:border-none">
@@ -2967,9 +2989,9 @@ if (welcomeDescEl) {
                                     <img src="images/persistenza.png" alt="Persistenza" class="w-3.5 h-3.5 object-contain" />
                                     <span class="text-[9px] sm:text-[10px] font-serif font-bold text-wine-900 leading-tight">Persistenza</span>
                                 </div>
-                                <span class="text-[11px] sm:text-xs font-bold text-stone-900 block leading-none mb-1.5">${d.aroma_text || 'Elevata'}</span>
+                                <span class="text-[11px] sm:text-xs font-bold text-stone-900 block leading-none mb-1.5">${mwEscapeHtml(d.aroma_text || 'Elevata')}</span>
                                 <div class="w-full bg-stone-200 h-1 rounded-full overflow-hidden">
-                                    <div class="bg-[#520d1a] h-full rounded-full" style="width: ${d.aroma_val || '80%'}"></div>
+                                    <div class="bg-[#520d1a] h-full rounded-full" style="width: ${mwSafePercent(d.aroma_val, '80%')}"></div>
                                 </div>
                             </div>
                             <div class="flex flex-col items-center justify-center px-1">
@@ -2977,9 +2999,9 @@ if (welcomeDescEl) {
                                     <img src="images/sapido.png" alt="Sapidità" class="w-3.5 h-3.5 object-contain" />
                                     <span class="text-[9px] sm:text-[10px] font-serif font-bold text-wine-900 leading-tight">Sapidità</span>
                                 </div>
-                                <span class="text-[11px] sm:text-xs font-bold text-stone-900 block leading-none mb-1.5">${d.savory_text || 'Marcata'}</span>
+                                <span class="text-[11px] sm:text-xs font-bold text-stone-900 block leading-none mb-1.5">${mwEscapeHtml(d.savory_text || 'Marcata')}</span>
                                 <div class="w-full bg-stone-200 h-1 rounded-full overflow-hidden">
-                                    <div class="bg-[#0284c7] h-full rounded-full" style="width: ${d.savory_val || '70%'}"></div>
+                                    <div class="bg-[#0284c7] h-full rounded-full" style="width: ${mwSafePercent(d.savory_val, '70%')}"></div>
                                 </div>
                             </div>
                         </div>
@@ -3051,7 +3073,7 @@ if (welcomeDescEl) {
 
                 const customDishCard = `
                 <div class="notebook-sheet p-4 sm:p-5 space-y-3.5">
-                    <button onclick="saveToFavorites('${dishTitleToUse.replace(/'/g, "\\'")}', '${wineTitleToUse.replace(/'/g, "\\'")}', this)" class="absolute top-4 right-4 text-[#520d1a] hover:opacity-75 transition-all cursor-pointer p-1" title="Salva nei preferiti">
+                    <button data-mw-favorite-dish="${mwEscapeHtml(dishTitleToUse)}" data-mw-favorite-wine="${mwEscapeHtml(wineTitleToUse)}" class="absolute top-4 right-4 text-[#520d1a] hover:opacity-75 transition-all cursor-pointer p-1" title="Salva nei preferiti">
                         <span class="text-xl">♥</span>
                     </button>
 
@@ -3072,11 +3094,11 @@ if (welcomeDescEl) {
                             <div>
                                 ${badgeHtml}
                                 <h3 class="font-serif font-bold leading-tight tracking-wide text-sm sm:text-base uppercase mt-1" style="color: #520d1a;">
-                                    ${capitalizeFirstLetter(dishTitleToUse)}
+                                    ${mwEscapeHtml(capitalizeFirstLetter(dishTitleToUse))}
                                 </h3>
                             </div>
                             <p class="text-xs sm:text-sm leading-relaxed font-serif italic text-[#520d1a] font-normal pt-1">
-                                ${dishDescToUse}
+                                ${mwEscapeHtml(dishDescToUse)}
                             </p>
                         </div>
                     </div>
@@ -3168,27 +3190,27 @@ if (welcomeDescEl) {
                         <div class="flex-1 space-y-2 min-w-0 flex flex-col justify-between">
                             <div>
                                 ${selectedWineParts.winery ? `
-                                    <div class="font-serif italic font-semibold text-base sm:text-lg text-[#520d1a] leading-tight mb-1">${selectedWineParts.winery}</div>
+                                    <div class="font-serif italic font-semibold text-base sm:text-lg text-[#520d1a] leading-tight mb-1">${mwEscapeHtml(selectedWineParts.winery)}</div>
                                 ` : ''}
                                 <h3 class="font-serif font-semibold uppercase tracking-[0.035em] leading-snug ${selectedWineParts.wine.length > 30 ? 'text-[11px] sm:text-[12px]' : 'text-[13px] sm:text-[14px]'} text-[#520d1a]">
-                                    ${selectedWineParts.wine}
+                                    ${mwEscapeHtml(selectedWineParts.wine)}
                                 </h3>
                                 ${mwWineTypeLabel(d, searchMode, readerPageIndex)}
                                 ${chosenTechnicalLine ? `
                                     <div class="pt-1">
-                                        <div class="text-[11px] sm:text-xs font-serif font-bold tracking-wider uppercase" style="color: #520d1a;">${chosenTechnicalLine}</div>
+                                        <div class="text-[11px] sm:text-xs font-serif font-bold tracking-wider uppercase" style="color: #520d1a;">${mwEscapeHtml(chosenTechnicalLine)}</div>
                                     </div>
                                 ` : ''}
                             </div>
                             <p class="text-xs sm:text-sm leading-relaxed font-serif italic text-[#520d1a] font-normal pt-1">
-                                ${capitalizeFirstLetter(wineDescToUse)}
+                                ${mwEscapeHtml(capitalizeFirstLetter(wineDescToUse))}
                             </p>
                         </div>
                     </div>
                     <div class="space-y-1.5 pt-2.5 border-t border-[#dcd0bc]/60">
                         <h4 class="text-[9px] uppercase font-bold tracking-widest" style="color: #a37f37;">PERCHÉ FUNZIONA L'ABBINAMENTO</h4>
                         <p class="text-xs sm:text-sm leading-relaxed font-serif italic text-[#520d1a] font-normal">
-                            "${wineMatchingReason}"
+                            "${mwEscapeHtml(wineMatchingReason)}"
                         </p>
                     </div>
                     <div class="grid grid-cols-2 gap-3 pt-2 border-t border-[#dcd0bc]/60 items-center">
@@ -3198,7 +3220,7 @@ if (welcomeDescEl) {
                             </div>
                             <div class="min-w-0">
                                 <span class="text-[8px] uppercase tracking-wider font-bold block" style="color: #a37f37;">TIPO DI CALICE</span>
-                                <span class="text-[11px] font-serif font-medium leading-snug block text-[#520d1a]">${chosenGlass}</span>
+                                <span class="text-[11px] font-serif font-medium leading-snug block text-[#520d1a]">${mwEscapeHtml(chosenGlass)}</span>
                             </div>
                         </div>
                         <div class="flex items-center gap-2 text-stone-900">
@@ -3207,7 +3229,7 @@ if (welcomeDescEl) {
                             </div>
                             <div class="min-w-0">
                                 <span class="text-[8px] uppercase tracking-wider font-bold block" style="color: #a37f37;">TEMPERATURA</span>
-                                <span class="text-[11px] font-serif font-medium leading-snug block text-[#520d1a]">${chosenTemp}</span>
+                                <span class="text-[11px] font-serif font-medium leading-snug block text-[#520d1a]">${mwEscapeHtml(chosenTemp)}</span>
                             </div>
                         </div>
                     </div>
@@ -3217,6 +3239,9 @@ if (welcomeDescEl) {
             }
 
             contentContainer.innerHTML = html;
+            contentContainer.querySelectorAll('[data-mw-favorite-dish][data-mw-favorite-wine]').forEach(button => {
+                button.addEventListener('click', () => saveToFavorites(button.dataset.mwFavoriteDish, button.dataset.mwFavoriteWine, button));
+            });
             attachSocialShareButtons(contentContainer);
             if (window.lucide) lucide.createIcons();
         }
