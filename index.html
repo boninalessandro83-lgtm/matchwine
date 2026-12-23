@@ -21,54 +21,14 @@
 
     
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0" integrity="sha384-xPlYsSCG/gQjLwknZeAPdZpraBh7KIZ+GVbdBo3yzz8sCINvO7Kj215CUGYANena" crossorigin="anonymous"></script>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="matchwine-tailwind.css">
     
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     
     <script src="https://unpkg.com/lucide@1.96.0/dist/umd/lucide.min.js" integrity="sha384-pCpzBAhbUvzob+JhWwO2IDuVvjbxosYZPe/7lSsOKZkaFA1ZrCfu4oSgZrj69AXt" crossorigin="anonymous"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Outfit', 'sans-serif'],
-                        serif: ['Cormorant Garamond', 'serif'],
-                    },
-                    colors: {
-                        wine: {
-                            50: '#fdf2f4',
-                            100: '#fbe5e9',
-                            600: '#9b1b30',
-                            800: '#520d1a',
-                            900: '#33060f',
-                            950: '#220309',
-                        },
-                        gold: {
-                            100: '#fcf8ec',
-                            200: '#f5e8c7',
-                            300: '#e6cc85',
-                            400: '#d4af37',
-                            500: '#c5a059',
-                            600: '#a37f37',
-                        },
-                        sand: {
-                            50: '#fdfbf7',
-                            100: '#f5ebd9',
-                            200: '#e8d5b5',
-                            300: '#d4bda0'
-                        }
-                    },
-                    boxShadow: {
-                        'luxury': '0 16px 40px -10px rgba(82, 13, 26, 0.1), 0 4px 12px -2px rgba(0, 0, 0, 0.04)',
-                        'gold-glow': '0 0 25px rgba(197, 160, 89, 0.25)',
-                        'wine-glow': '0 10px 30px -5px rgba(82, 13, 26, 0.3)',
-                    }
-                }
-            }
-        }
-    </script>
+    
     <style>
         :root { color-scheme: only light !important; }
         @media (prefers-color-scheme: dark) {
@@ -4589,7 +4549,7 @@ document.addEventListener('DOMContentLoaded', () => {
             <h3>6.6 Stripe</h3>
             <p>Fornisce i servizi di pagamento e tratta dati per conto di MatchWine o come titolare autonomo, a seconda dell'operazione, anche per sicurezza, prevenzione delle frodi, conformità e obblighi dei servizi di pagamento. Si vedano il <a href="https://stripe.com/legal/dpa" target="_blank" rel="noopener noreferrer">DPA Stripe</a> e la sezione 7.</p>
             <h3>6.7 Risorse esterne per il funzionamento del sito</h3>
-            <p>Il browser carica i caratteri Google Fonts (fonts.googleapis.com e fonts.gstatic.com), il codice Tailwind CSS (cdn.tailwindcss.com), la libreria Supabase JavaScript da jsDelivr (cdn.jsdelivr.net) e le icone Lucide da UNPKG (unpkg.com). Queste richieste possono comunicare ai rispettivi fornitori e alle loro reti di distribuzione l'indirizzo IP, i dati tecnici del browser, la risorsa richiesta e, secondo le impostazioni del browser, informazioni sulla pagina di provenienza. La finalità è distribuire i componenti necessari alla presentazione e al funzionamento dell'app; la base per il trattamento dei dati personali da parte di MatchWine è il legittimo interesse a erogare il sito in modo funzionale, nei limiti della necessità e del bilanciamento. Tali servizi non sono integrati per finalità di pubblicità comportamentale. Si vedano le informative pertinenti di Google, <a href="https://www.jsdelivr.com/terms/privacy-policy" target="_blank" rel="noopener noreferrer">jsDelivr</a> e dei rispettivi gestori delle risorse.</p>
+            <p>Il browser carica i caratteri Google Fonts (fonts.googleapis.com e fonts.gstatic.com), la libreria Supabase JavaScript da jsDelivr (cdn.jsdelivr.net) e le icone Lucide da UNPKG (unpkg.com). Queste richieste possono comunicare ai rispettivi fornitori e alle loro reti di distribuzione l'indirizzo IP, i dati tecnici del browser, la risorsa richiesta e, secondo le impostazioni del browser, informazioni sulla pagina di provenienza. La finalità è distribuire i componenti necessari alla presentazione e al funzionamento dell'app; la base per il trattamento dei dati personali da parte di MatchWine è il legittimo interesse a erogare il sito in modo funzionale, nei limiti della necessità e del bilanciamento. Tali servizi non sono integrati per finalità di pubblicità comportamentale. Si vedano le informative pertinenti di Google, <a href="https://www.jsdelivr.com/terms/privacy-policy" target="_blank" rel="noopener noreferrer">jsDelivr</a> e dei rispettivi gestori delle risorse.</p>
             <h3>6.8 Altri destinatari e servizi scelti dall'utente</h3>
             <p>Possono ricevere dati, quando necessario e con idonea base giuridica, professionisti contabili e legali, fornitori di servizi di posta e assistenza, autorità e organi giudiziari. I dati visibili in classifica sono accessibili a chi consulta la relativa funzionalità.</p>
             <p>La funzione di condivisione genera nel browser una scheda PNG contenente l'abbinamento e le informazioni enogastronomiche mostrate nella scheda. L'utente può visualizzarla, salvarla o, se il dispositivo è compatibile, inviarla tramite la funzione nativa di condivisione, scegliendo autonomamente un'applicazione o un destinatario (ad esempio WhatsApp, Instagram, Facebook, email o altri servizi disponibili). La funzione non invia la scheda a un server di condivisione MatchWine, non accede alle credenziali social e non pubblica automaticamente sui profili dell'utente. La preparazione locale della scheda, quando implica un trattamento di dati personali da parte di MatchWine, è effettuata per eseguire la funzione richiesta (art. 6, par. 1, lett. b, GDPR). Prima di condividere, l'utente è invitato a verificare il contenuto e la visibilità della pubblicazione, evitando di diffondere informazioni personali di terzi senza titolo. Dopo la consegna della scheda all'applicazione scelta, i destinatari e i gestori dei servizi esterni trattano i contenuti secondo i rispettivi ruoli e informative; MatchWine non controlla l'ulteriore diffusione né può garantirne la rimozione presso terzi. Anche l'apertura dei collegamenti di ricerca per ricette e vini avviene per scelta dell'utente e comporta una navigazione verso il servizio esterno.</p>
@@ -4740,7 +4700,7 @@ document.addEventListener('DOMContentLoaded', () => {
             <h2>5. Servizi esterni e autenticazione Google</h2>
             <p>Quando l'utente sceglie di accedere con Google, il browser viene indirizzato al flusso di autenticazione Google tramite Supabase e torna a MatchWine. Google può leggere o impostare propri cookie o tecnologie per la gestione dell'account, la sicurezza, la verifica dell'accesso e le altre finalità previste dalle sue informative. I tempi di permanenza variano in funzione dello strumento e delle impostazioni dell'utente; si consultino la <a href="https://policies.google.com/technologies/cookies?hl=it" target="_blank" rel="noopener noreferrer">pagina Google sui cookie</a> e la <a href="https://policies.google.com/privacy?hl=it" target="_blank" rel="noopener noreferrer">Privacy Policy Google</a>. La necessità tecnica dell'autenticazione richiesta non equivale a un'autorizzazione generale per finalità ulteriori.</p>
             <h3>5.1 Risorse grafiche e librerie esterne</h3>
-            <p>Il sito carica caratteri da Google Fonts, la libreria Supabase da jsDelivr, Tailwind CSS dalla relativa CDN e Lucide da unpkg. Queste richieste permettono di visualizzare e far funzionare l'interfaccia e possono comunicare al fornitore indirizzo IP, intestazioni HTTP e altri dati tecnici necessari alla connessione. Il semplice caricamento di una risorsa non dimostra l'impostazione di cookie. Per i trattamenti connessi si rinvia alla Privacy Policy e alle informative dei fornitori.</p>
+            <p>Il sito carica caratteri da Google Fonts, la libreria Supabase da jsDelivr e Lucide da unpkg. Queste richieste permettono di visualizzare e far funzionare l'interfaccia e possono comunicare al fornitore indirizzo IP, intestazioni HTTP e altri dati tecnici necessari alla connessione. Il semplice caricamento di una risorsa non dimostra l'impostazione di cookie. Per i trattamenti connessi si rinvia alla Privacy Policy e alle informative dei fornitori.</p>
 
             <h3>5.2 Condivisione degli abbinamenti e servizi social</h3>
             <p>La funzione di condivisione genera localmente una scheda PNG, che può essere salvata oppure consegnata, su iniziativa dell'utente, alla funzione di condivisione del dispositivo. Tra le destinazioni compatibili possono figurare WhatsApp, Instagram, Facebook, email e altre applicazioni installate. La funzione di MatchWine non integra plugin social, pixel pubblicitari o SDK di tali piattaforme e non introduce specifici cookie o memorizzazioni persistenti di tracciamento per la condivisione. La scheda è mantenuta temporaneamente nella memoria del browser per l'anteprima; l'eventuale salvataggio dell'immagine avviene su richiesta dell'utente.</p>
