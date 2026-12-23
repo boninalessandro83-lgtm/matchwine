@@ -397,6 +397,61 @@
 #mwEnologoVoiceInfo { font-size:10px; line-height:1.4; color:#665b51; margin-top:3px; }
 #mwEnologoVoiceStatus:not(:empty) { color:#520d1a; font-size:11px; font-weight:500; margin-top:4px; }
 </style>
+<style id="mwFreeCatalogStyles">
+    /* Catalogo gratuito: stesso perimetro della ricerca, in entrambi i percorsi della home. */
+    #mwFreeCatalog[hidden], #mwFreeCatalogPanel[hidden] { display: none !important; }
+    #mwFreeCatalog { display: none; }
+    main:has(#welcomeState:not(.hidden)):has(#quickTrySection:not(.hidden)) #mwFreeCatalog:not([hidden]) { display: block; }
+    main:has(#welcomeState:not(.hidden)):has(#quickTrySection:not(.hidden)) #mwPairingSearchCard:has(#mwFreeCatalog:not([hidden])) {
+        background: #fdfbf7;
+        border: 1px solid rgba(212,175,55,.5);
+        border-radius: 1rem;
+        box-shadow: 0 16px 40px -10px rgba(82,13,26,.1), 0 4px 12px -2px rgba(0,0,0,.04);
+    }
+    main:has(#welcomeState:not(.hidden)):has(#quickTrySection:not(.hidden)) #mwPairingSearchCard:has(#mwFreeCatalog:not([hidden])) #searchForm {
+        border: 0;
+        background: transparent;
+        box-shadow: none;
+    }
+    #mwFreeCatalog { margin: 0 13px; border-top: 1px solid rgba(197,160,89,.38); }
+    #mwFreeCatalogToggle {
+        display: flex; align-items: center; justify-content: space-between;
+        width: 100%; min-height: 40px; padding: 6px 0; color: #520d1a;
+        text-align: left; font: 600 italic 16px/1.2 'Cormorant Garamond', Georgia, serif;
+        cursor: pointer; background: transparent; border: 0;
+    }
+    #mwFreeCatalogToggle svg { color: #a37f37; flex: 0 0 auto; }
+    #mwFreeCatalogToggle[aria-expanded="true"] svg { transform: rotate(180deg); }
+    #mwFreeCatalogToggle:focus-visible, #mwFreeCatalogPanel :is(summary,button):focus-visible {
+        outline: 2px solid #a37f37; outline-offset: 2px; border-radius: 4px;
+    }
+    #mwFreeCatalogPanel { padding: 0 0 8px; color: #514640; font-size: 11px; }
+    #mwFreeCatalogPanel > p { margin: 2px 0 8px; color: #817c78; }
+    #mwFreeCatalogStatus:empty { display: none; }
+    #mwFreeCatalogList { max-height: min(45vh, 360px); overflow-y: auto; overscroll-behavior: contain; }
+    #mwFreeCatalogList details { border-top: 1px solid rgba(197,160,89,.27); }
+    #mwFreeCatalogList summary {
+        display: flex; align-items: center; justify-content: space-between; gap: 8px;
+        min-height: 44px; padding: 6px 1px; color: #520d1a; font-size: 12px; font-weight: 600;
+        cursor: pointer; list-style: none;
+    }
+    #mwFreeCatalogList summary::-webkit-details-marker { display:none; }
+    #mwFreeCatalogList summary::after { content: ''; width: 7px; height: 7px; flex: 0 0 7px; border-right: 1.5px solid #a37f37; border-bottom: 1.5px solid #a37f37; transform: rotate(45deg); margin-right: 5px; }
+    #mwFreeCatalogList details[open] > summary::after { transform: rotate(225deg); }
+    #mwFreeCatalogList button {
+        display: flex; align-items: center; justify-content: space-between; gap: 10px;
+        width: 100%; min-height: 44px; text-align: left;
+        padding: 8px 7px 8px 13px; color: #514640; background: transparent; border: 0;
+        font-size: 12px; overflow-wrap: anywhere; cursor: pointer;
+    }
+    #mwFreeCatalogList button::after { content: '›'; color: #a37f37; font-size: 19px; flex: 0 0 auto; }
+    #mwFreeCatalogList button:hover { background:#f5ebd9; }
+    #mwFreeCatalogList button:disabled { opacity:.55; cursor:wait; }
+    #mwFreeCatalogRetry { color:#520d1a; font-size:12px; text-decoration:underline; padding:6px 0; cursor:pointer; }
+    #mwFreeCatalogRetry[hidden] { display:none !important; }
+    #mwFreeCatalogToggle:disabled { opacity:.6; cursor:wait; }
+</style>
+
 </head>
 <body class="bg-[#faf7f2] text-stone-900 max-w-md mx-auto font-sans antialiased shadow-2xl relative min-h-screen flex flex-col page-container">
     
@@ -667,6 +722,7 @@
                 </div>
             </div>
             
+            <div id="mwPairingSearchCard">
             <form id="searchForm" onsubmit="handleSearch(event)" class="relative flex items-center w-full bg-[#fdfbf7] rounded-2xl border border-[#d4af37]/50 shadow-luxury px-3.5 py-3 gap-2">
     <div id="searchIconContainer" class="text-[#520d1a]/60 flex items-center justify-center shrink-0">
         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>
@@ -689,6 +745,19 @@
     
     <div id="autocompleteDropdown" class="hidden absolute left-0 right-0 top-full mt-2 bg-white rounded-2xl border border-stone-300 shadow-xl overflow-hidden z-50 max-h-52 overflow-y-auto"></div>
 </form>
+            <div id="mwFreeCatalog">
+                <button type="button" id="mwFreeCatalogToggle" aria-expanded="false" aria-controls="mwFreeCatalogPanel">
+                    <span id="mwFreeCatalogToggleLabel">Scegli un piatto gratuito</span>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                </button>
+                <div id="mwFreeCatalogPanel" hidden>
+                    <p>Abbinamenti già pronti, senza registrarti.</p>
+                    <p id="mwFreeCatalogStatus" role="status" aria-live="polite"></p>
+                    <button type="button" id="mwFreeCatalogRetry" hidden>Riprova</button>
+                    <div id="mwFreeCatalogList"></div>
+                </div>
+            </div>
+            </div><!-- /mwPairingSearchCard -->
             <!-- Suggerimento completo dalla foto, separato dall'autocompletamento del database -->
             <button type="button" id="winePhotoSuggestion" class="hidden w-full text-left bg-[#fdfbf7] rounded-2xl border border-[#d4af37]/60 shadow-md px-4 py-3 mt-2" onclick="confirmWinePhotoSuggestion()" aria-label="Conferma il vino riconosciuto">
                 <span class="block text-[10px] uppercase tracking-wider text-[#a37f37] font-bold mb-1">✓ Vino riconosciuto dalla foto</span>
@@ -2281,6 +2350,222 @@ async function loadLeaderboardData(type) {
             if (window.lucide) lucide.createIcons();
         }
 
+        // MATCHWINE — Catalogo integrato: sole letture pubbliche, senza Edge né AI.
+        const mwFreeDishCatalogGroups = [
+            ['primi', 'Primi e piatti unici', ['pasta','pasta-ripiena','risotto','riso-cereali','zuppa']],
+            ['carne', 'Carne', ['carne','carne-bianca','carne-in-umido']],
+            ['pesce', 'Pesce', ['pesce','frutti-mare']],
+            ['pizza', 'Pizza e street food', ['pizza','focaccia','hamburger','street-food']],
+            ['antipasti', 'Antipasti e vegetariani', ['antipasto','formaggio','vegetariano']],
+            ['mondo', 'Cucina internazionale', ['sushi','messicano']],
+            ['dolci', 'Dolci', ['dessert']],
+            ['altri', 'Altri piatti', ['piatto-generico']]
+        ];
+        const mwFreeWineCatalogGroups = [
+            ['rossi', 'Vini rossi', ['rosso','vino_rosso','rossi']],
+            ['bianchi', 'Vini bianchi', ['bianco','vino_bianco','bianchi']],
+            ['rosati', 'Vini rosati', ['rosato','rose','rosa','vino_rosato','vino_rose']],
+            ['spumanti', 'Spumanti', ['spumante','spumante_bianco','bollicine','sparkling']],
+            ['spumanti-rose', 'Spumanti rosé', ['spumante_rose','spumante_rosato','spumante_rosa','rose_spumante','rosato_spumante']],
+            ['ambrati', 'Vini ambrati e passiti', ['ambrato','vino_ambrato','passito']],
+            ['altri', 'Altri vini', []]
+        ];
+        const mwCatalogEl = id => document.getElementById(id);
+        const mwCatalogNormalize = value => String(value ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('it').trim();
+        const mwCatalogConfig = mode => mode === 'wine'
+            ? { table:'wines_free', column:'wine_name', fields:'wine_name,wine_card_type', type:'wine_card_type', groups:mwFreeWineCatalogGroups, single:'vino', plural:'vini', label:'Scegli un vino gratuito' }
+            : { table:'dishes_free', column:'dish_name', fields:'dish_name,image_key', type:'image_key', groups:mwFreeDishCatalogGroups, single:'piatto', plural:'piatti', label:'Scegli un piatto gratuito' };
+        function mwCatalogGroup(key, mode) {
+            const normalized = mwCatalogNormalize(key);
+            const value = mode === 'wine' ? normalized.replace(/[\s-]+/g,'_') : normalized;
+            return mwCatalogConfig(mode).groups.find(group => group[2].includes(value))?.[0] || 'altri';
+        }
+        let mwCatalogItems = [];
+        let mwCatalogRequest = 0;
+        let mwCatalogBusy = false;
+        let mwCatalogManualSearches = 0;
+        const mwCatalogIsOpen = () => !mwCatalogEl('mwFreeCatalogPanel').hidden;
+        function mwCatalogSetBusy(busy) {
+            mwCatalogBusy = busy;
+            mwCatalogEl('mwFreeCatalogPanel').setAttribute('aria-busy', String(busy));
+            for (const button of mwCatalogEl('mwFreeCatalogList').querySelectorAll('button')) button.disabled = busy;
+        }
+        function mwCloseFreeCatalog() {
+            ++mwCatalogRequest;
+            mwCatalogEl('mwFreeCatalogToggle').setAttribute('aria-expanded', 'false');
+            mwCatalogEl('mwFreeCatalogPanel').hidden = true;
+            mwCatalogSetBusy(false);
+        }
+        function mwResetFreeCatalog() {
+            mwCloseFreeCatalog();
+            mwCatalogEl('mwFreeCatalog').hidden = false;
+            mwCatalogEl('mwFreeCatalogToggleLabel').textContent = mwCatalogConfig(searchMode).label;
+        }
+        function mwCatalogRender() {
+            const list = mwCatalogEl('mwFreeCatalogList');
+            const status = mwCatalogEl('mwFreeCatalogStatus');
+            list.replaceChildren();
+            const config = mwCatalogConfig(searchMode);
+            status.textContent = mwCatalogItems.length ? '' : `Nessun ${config.single} disponibile al momento.`;
+            for (const [key,label] of config.groups) {
+                const items = mwCatalogItems.filter(item => item.group === key);
+                if (!items.length) continue;
+                const section = document.createElement('details');
+                const heading = document.createElement('summary');
+                heading.textContent = label;
+                section.append(heading);
+                for (const item of items) {
+                    const button = document.createElement('button');
+                    button.type = 'button';
+                    button.textContent = item.name;
+                    button.disabled = mwCatalogBusy;
+                    button.addEventListener('click', () => mwCatalogSelect(item.name));
+                    section.append(button);
+                }
+                section.addEventListener('toggle', () => {
+                    if (section.open) {
+                        for (const other of list.querySelectorAll('details[open]')) if (other !== section) other.open = false;
+                    }
+                });
+                list.append(section);
+            }
+            list.scrollTop = 0;
+        }
+        async function mwCatalogLoad() {
+            if (mwCatalogBusy || !mwCatalogIsOpen()) return;
+            const request = ++mwCatalogRequest;
+            const mode = searchMode;
+            const config = mwCatalogConfig(mode);
+            mwCatalogItems = [];
+            mwCatalogEl('mwFreeCatalogList').replaceChildren();
+            mwCatalogEl('mwFreeCatalogStatus').textContent = `Caricamento dei ${config.plural} gratuiti…`;
+            mwCatalogEl('mwFreeCatalogRetry').hidden = true;
+            mwCatalogSetBusy(true);
+            try {
+                const rows = [];
+                const pageSize = 200;
+                for(let offset = 0; ; offset += pageSize) {
+                    const { data,error } = await supabaseClient.from(config.table).select(config.fields).order(config.column,{ascending:true}).range(offset,offset+pageSize-1);
+                    if (request !== mwCatalogRequest || !mwCatalogIsOpen() || searchMode !== mode) return;
+                    if (error || !Array.isArray(data)) throw error || new Error('Catalogo non disponibile');
+                    rows.push(...data);
+                    if (data.length < pageSize) break;
+                }
+                const distinct = new Map();
+                for (const row of rows) {
+                    const name = row[config.column];
+                    if (typeof name !== 'string' || !name.trim()) continue;
+                    if (!distinct.has(name)) distinct.set(name,{name,group:mwCatalogGroup(row[config.type],mode)});
+                }
+                mwCatalogItems = [...distinct.values()].sort((a,b)=>a.name.localeCompare(b.name,'it',{sensitivity:'base'}));
+                mwCatalogSetBusy(false);
+                mwCatalogRender();
+            } catch(error) {
+                if (request !== mwCatalogRequest || !mwCatalogIsOpen()) return;
+                console.warn('MatchWine: catalogo gratuito non disponibile',error);
+                mwCatalogEl('mwFreeCatalogStatus').textContent = 'Impossibile caricare il catalogo. Riprova tra poco.';
+                mwCatalogEl('mwFreeCatalogRetry').hidden = false;
+                mwCatalogSetBusy(false);
+            }
+        }
+        // Adatta il record pubblico allo stesso formato del lettore già usato per gli abbinamenti verificati.
+        function mwCatalogPairing(row) {
+            const first = (...values) => values.find(value => value != null && String(value).trim() !== '') ?? '';
+            const result = {
+                ...row,
+                source: 'database', verified: true,
+                dish_name: String(row.dish_name),
+                category: row.category || '', image_key: row.image_key || '',
+                fat_val: first(row.fat_val, '85%'), fat_text: first(row.fat_text, 'Alta'),
+                juiciness_val: first(row.juiciness_val, '60%'), juiciness_text: first(row.juiciness_text, 'Media'),
+                aroma_val: first(row.aroma_val, '75%'), aroma_text: first(row.aroma_text, 'Elevata'),
+                savory_val: first(row.savory_val, '80%'), savory_text: first(row.savory_text, 'Marcata')
+            };
+            for (const tier of ['standard', 'plus', 'prestige', 'sommelier']) {
+                const winery = first(row[`${tier}_winery`]);
+                const wineName = first(row[`${tier}_wine_name`]);
+                const combined = winery && wineName ? `${winery} — ${wineName}` : first(wineName, winery);
+                const title = first(row[`${tier}_wine`], combined);
+                if (typeof title !== 'string' || !title.trim()) throw new Error('Abbinamento archiviato incompleto');
+                result[`${tier}_wine`] = title;
+                result[`${tier}_wine_desc`] = first(row[`${tier}_wine_desc`], row[`${tier}_desc`]);
+                result[`${tier}_wine_matching`] = first(row[`${tier}_wine_matching`], row[`${tier}_matching`]);
+                result[`${tier}_wine_glass`] = first(row[`${tier}_wine_glass`], row[`${tier}_glass`], tier === 'sommelier' ? row.service_glass : '');
+                result[`${tier}_wine_temp`] = first(row[`${tier}_wine_temp`], row[`${tier}_temp`], tier === 'sommelier' ? row.service_decant : '');
+            }
+            result.sommelier_principle = first(row.sommelier_principle, row.sommelier_wine_matching, row.sommelier_matching);
+            return result;
+        }
+        function mwCatalogWinePairing(row) {
+            const first = (...values) => values.find(value => value != null && String(value).trim() !== '') ?? '';
+            if (typeof row.trad_dish_name !== 'string' || !row.trad_dish_name.trim() ||
+                typeof row.gour_dish_name !== 'string' || !row.gour_dish_name.trim()) throw new Error('Abbinamento vino archiviato incompleto');
+            const build = prefix => ({
+                dish_name:row[`${prefix}_dish_name`],
+                region:first(row[`${prefix}_region`]),
+                description:first(row[`${prefix}_description`]),
+                matching_reason:first(row[`${prefix}_matching_reason`]),
+                fat_text:first(row[`${prefix}_fat`],row[`${prefix}_fat_text`]),
+                juiciness_text:first(row[`${prefix}_juiciness`],row[`${prefix}_juiciness_text`])
+            });
+            return {
+                ...row,
+                source:'database', verified:true,
+                wine_name:String(row.wine_name),
+                wine_name_corrected:String(row.wine_name),
+                wine_card_type:first(row.wine_card_type,row.categoria_vino),
+                tradition:build('trad'),
+                gourmet:build('gour')
+            };
+        }
+        async function mwCatalogSelect(name) {
+            if (mwCatalogBusy || mwCatalogManualSearches || !mwCatalogIsOpen() || mwCatalogEl('welcomeState').classList.contains('hidden')) return;
+            const request = ++mwCatalogRequest;
+            const mode = searchMode;
+            const config = mwCatalogConfig(mode);
+            mwCatalogSetBusy(true);
+            mwCatalogEl('mwFreeCatalogStatus').textContent = 'Caricamento degli abbinamenti...';
+            try {
+                // Corrispondenza esatta. Nessuna chiamata a handleSearch, nessun fallback AI.
+                const { data, error } = await supabaseClient.from(config.table).select('*').eq(config.column, name).limit(2);
+                if (request !== mwCatalogRequest || !mwCatalogIsOpen() || searchMode !== mode) return;
+                if (error || !Array.isArray(data) || data.length !== 1 || data[0][config.column] !== name) throw error || new Error('Elemento non disponibile o duplicato');
+                const pairing = mode === 'wine' ? mwCatalogWinePairing(data[0]) : mwCatalogPairing(data[0]);
+                mwCancelEnologoDictation();
+                hideWinePhotoSuggestion();
+                if (dropdownEl) dropdownEl.classList.add('hidden');
+                if (dishInputEl) dishInputEl.value = name;
+                toggleClearButton();
+                currentData = pairing;
+                readerPageIndex = 1;
+                const tabsBar = mwCatalogEl('tabsBarContainer');
+                if (tabsBar) tabsBar.style.display = 'flex';
+                renderReaderPage();
+                showLoading(false);
+                for (const id of ['welcomeState', 'quickTrySection', 'installSectionContainer', 'aboutSectionContainer', 'triviaWidgetContainer', 'prizesNoticeContainer']) mwCatalogEl(id)?.classList.add('hidden');
+                mwCatalogEl('resultsContainer')?.classList.remove('hidden');
+                mwCloseFreeCatalog();
+                // Mostra il risultato senza riportare l'utente al pulsante ormai nascosto.
+                mwCatalogEl('resultsContainer')?.scrollIntoView({ block: 'start', behavior: 'auto' });
+            } catch (error) {
+                if (request !== mwCatalogRequest || !mwCatalogIsOpen()) return;
+                console.warn('MatchWine: abbinamento gratuito non disponibile', error);
+                mwCatalogSetBusy(false);
+                mwCatalogEl('mwFreeCatalogStatus').textContent = `Questo ${config.single} non è disponibile al momento. Scegline un altro o riapri il catalogo.`;
+            }
+        }
+        mwCatalogEl('mwFreeCatalogToggle').addEventListener('click', () => {
+            if (mwCatalogIsOpen()) { mwCloseFreeCatalog(); return; }
+            if (mwCatalogManualSearches || mwCatalogEl('welcomeState').classList.contains('hidden') || (searchMode === 'wine' && wineVisionBusy)) return;
+            if (dropdownEl) dropdownEl.classList.add('hidden');
+            mwCatalogEl('mwFreeCatalogToggle').setAttribute('aria-expanded','true');
+            mwCatalogEl('mwFreeCatalogPanel').hidden = false;
+            mwCatalogLoad();
+        });
+        mwCatalogEl('mwFreeCatalogRetry').addEventListener('click', mwCatalogLoad);
+        // Non sovrapporre catalogo e suggerimenti della normale barra di ricerca.
+        dishInputEl?.addEventListener('input', () => { if (mwCatalogIsOpen()) mwCloseFreeCatalog(); });
+
         function selectSuggestedItem(itemName) {
             if (!dishInputEl) return;
             dishInputEl.value = itemName;
@@ -2349,6 +2634,7 @@ if (welcomeDescEl) {
     if (resultsCont) resultsCont.classList.add('hidden');
     if (welcomeState) welcomeState.classList.remove('hidden');
     if (quickTry) quickTry.classList.remove('hidden');
+    mwResetFreeCatalog();
     if (installSec) installSec.classList.remove('hidden');
     if (privacySec) privacySec.classList.remove('hidden');
     if (aboutSec) aboutSec.classList.remove('hidden'); // <-- Rimmostrato in home
@@ -2399,6 +2685,10 @@ if (welcomeDescEl) {
     if (!dishInputEl) return;
     const inputValue = dishInputEl.value.trim();
     if (!inputValue) return;
+    mwCloseFreeCatalog();
+    ++mwCatalogManualSearches;
+    mwCatalogEl('mwFreeCatalogToggle').disabled = true;
+    try {
     mwCancelEnologoDictation();
     hideWinePhotoSuggestion();
 
@@ -2624,6 +2914,10 @@ if (welcomeDescEl) {
         if (quickTry) quickTry.classList.remove('hidden');
         
         showMatchWineNotice('Errore di comunicazione con il server. Riprova tra poco.');
+    }
+    } finally {
+        mwCatalogManualSearches = Math.max(0, mwCatalogManualSearches - 1);
+        mwCatalogEl('mwFreeCatalogToggle').disabled = mwCatalogManualSearches > 0;
     }
 }
 
