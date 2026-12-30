@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#62182d">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="MW Control">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self'; img-src 'self' blob: data:; connect-src 'self' https://cjjzpejwczllqwtquszm.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'">
+  <title>MatchWine — Control Center</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="./assets/icon-180.png">
+  <link rel="icon" href="./assets/icon-192.png">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0"></script>
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Vai al contenuto</a>
+  <main id="auth" class="auth-shell">
+    <section class="auth-card">
+      <img class="login-logo" src="./assets/logo.webp" alt="MatchWine">
+      <div class="auth-divider"></div>
+      <p class="eyebrow">Area riservata</p>
+      <h1>Control Center</h1>
+      <p id="auth-message" role="status">Verifica della sessione…</p>
+      <button id="login" class="primary wide" type="button" disabled><span class="google-mark" aria-hidden="true">G</span> Accedi con Google</button>
+      <button id="auth-logout" class="secondary wide" type="button" hidden>Esci da questo account</button>
+      <a href="https://matchwine.it/" class="back-site">Torna a MatchWine</a>
+    </section>
+  </main>
+
+  <div id="shell" class="shell" hidden>
+    <aside class="sidebar">
+      <div class="brand"><img src="./assets/logo.webp" alt="MatchWine"><span>CONTROL CENTER</span></div>
+      <nav class="side-nav" aria-label="Sezioni">
+        <button class="nav-button active" type="button" data-view="overview"><span class="nav-icon" aria-hidden="true">◫</span> Panoramica</button>
+        <button class="nav-button" type="button" data-view="magazine"><span class="nav-icon" aria-hidden="true">▤</span> Magazine</button>
+        <button class="nav-button" type="button" data-view="agents"><span class="nav-icon" aria-hidden="true">◉</span> Agenti</button>
+      </nav>
+      <div class="side-bottom"><div class="secure-mark"><span class="state-dot"></span> Area amministratore</div><a href="https://matchwine.it/" class="site-link">Torna al sito ↗</a></div>
+    </aside>
+    <div class="content">
+      <header class="topbar">
+        <div class="mobile-brand"><img src="./assets/logo.webp" alt="MatchWine"><span>CONTROL CENTER</span></div>
+        <div id="top-caption" class="top-caption">Gestione editoriale</div>
+        <div class="top-actions">
+          <button id="refresh" class="icon-button" type="button" aria-label="Aggiorna i dati" title="Aggiorna i dati">↻</button>
+          <button id="logout" class="secondary small" type="button">Esci</button>
+        </div>
+      </header>
+      <main id="main" class="main">
+        <div id="message" class="notice" role="status" hidden></div>
+        <section id="view-overview" class="view">
+          <div class="heading"><div><p class="eyebrow">Il tuo team editoriale</p><h1>Panoramica</h1><p class="subtitle" id="last-update">Dati in aggiornamento…</p></div><span class="connected" id="connection"><span class="state-dot"></span> Connesso</span></div>
+          <section class="automation panel">
+            <div class="automation-main">
+              <div class="automation-icon" id="automation-icon" aria-hidden="true">Ⅱ</div>
+              <div><p class="eyebrow">AUTOMAZIONE MAGAZINE</p><h2 id="automation-title">—</h2><p id="automation-description">—</p></div>
+            </div>
+            <button type="button" id="automation-button" class="secondary" disabled>Attendi…</button>
+          </section>
+          <div class="metric-grid" id="metrics"></div>
+          <div class="dashboard-grid">
+            <section class="panel queue-panel">
+              <div class="section-head"><div><h2>Magazine</h2><p>Ultime consegne editoriali</p></div><button type="button" class="text-button" data-go="magazine">Vedi tutto ›</button></div>
+              <div id="overview-deliveries" class="delivery-list"></div>
+            </section>
+            <section class="panel budget-panel">
+              <p class="eyebrow">BUDGET MENSILE</p><h2>Generazione copertine</h2>
+              <div class="budget-value"><strong id="budget-used">—</strong><span id="budget-limit"> / —</span></div>
+              <progress id="budget-progress" max="1" value="0" aria-label="Tentativi immagini utilizzati"></progress>
+              <p id="budget-caption" class="muted">—</p>
+              <div class="line"></div>
+              <div class="inline-status"><span>Pubblicazione automatica</span><strong>Disattivata</strong></div>
+              <p class="muted">Solo tu puoi pubblicare un articolo.</p>
+            </section>
+          </div>
+          <section class="panel"><div class="section-head"><div><h2>Attività recente</h2><p>Ultime operazioni degli agenti</p></div><button type="button" class="text-button" data-go="agents">Vedi agenti ›</button></div><div id="overview-tasks"></div></section>
+        </section>
+
+        <section id="view-magazine" class="view" hidden>
+          <div class="heading"><div><p class="eyebrow">Redazione MatchWine</p><h1>Magazine</h1><p id="delivery-count" class="subtitle">Articoli in lavorazione</p></div></div>
+          <section class="panel"><div class="section-head"><div><h2>Consegne editoriali</h2><p>Apri una consegna per verificare articolo, copertina e fonti.</p></div></div><div id="all-deliveries" class="delivery-list"></div>
+            <div class="pagination"><button id="previous" type="button" class="secondary small" disabled>‹ Indietro</button><span id="pagination-info">—</span><button id="next" type="button" class="secondary small" disabled>Avanti ›</button></div>
+          </section>
+        </section>
+
+        <section id="view-agents" class="view" hidden>
+          <div class="heading"><div><p class="eyebrow">Operazioni</p><h1>Agenti</h1><p class="subtitle">Stato e attività degli agenti registrati</p></div></div>
+          <section class="panel"><div class="section-head"><div><h2>Il team</h2><p>L'abilitazione di un agente non indica che sia in esecuzione.</p></div></div><div id="agent-list" class="agent-grid"></div></section>
+          <section class="panel"><div class="section-head"><div><h2>Attività recente</h2><p>Ultime 12 operazioni registrate</p></div></div><div id="agent-tasks"></div></section>
+        </section>
+      </main>
+    </div>
+    <nav class="mobile-nav" aria-label="Sezioni mobile">
+      <button class="nav-button active" type="button" data-view="overview"><span aria-hidden="true">◫</span>Panoramica</button>
+      <button class="nav-button" type="button" data-view="magazine"><span aria-hidden="true">▤</span>Magazine</button>
+      <button class="nav-button" type="button" data-view="agents"><span aria-hidden="true">◉</span>Agenti</button>
+    </nav>
+  </div>
+
+  <dialog id="detail-dialog" aria-labelledby="detail-title">
+    <div class="dialog-top"><div><p class="eyebrow">Anteprima privata</p><h2 id="detail-title">Articolo</h2></div><button type="button" id="detail-close" class="icon-button" aria-label="Chiudi anteprima">×</button></div>
+    <div id="detail-content" class="dialog-body"></div>
+  </dialog>
+  <dialog id="confirm-dialog" class="confirm-dialog" aria-labelledby="confirm-title">
+    <div class="dialog-top"><h2 id="confirm-title">Conferma operazione</h2><button type="button" id="confirm-close" class="icon-button" aria-label="Annulla">×</button></div>
+    <div class="dialog-body">
+      <p id="confirm-text"></p>
+      <div id="reason-wrap" hidden><label for="reason">Motivazione (10–500 caratteri)</label><textarea id="reason" maxlength="500" rows="4" placeholder="Indica il motivo…"></textarea></div>
+      <div id="category-wrap" hidden><label for="category">Categoria editoriale</label><select id="category"><option value="">Seleziona la categoria</option><option value="abbinamenti">Abbinamenti</option><option value="curiosita">Curiosità</option><option value="vitigni">Vitigni</option><option value="territori">Territori</option><option value="cultura">Cultura</option></select></div>
+      <p id="confirm-error" class="error-text" role="alert" hidden></p>
+      <div class="dialog-actions"><button type="button" id="confirm-cancel" class="secondary">Annulla</button><button type="button" id="confirm-action" class="primary">Conferma</button></div>
+    </div>
+  </dialog>
+  <noscript>Per accedere al Control Center è necessario abilitare JavaScript.</noscript>
+</body>
+</html>
