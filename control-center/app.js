@@ -10,6 +10,7 @@
   const el = (tag, cls, value) => {const node=document.createElement(tag);if(cls)node.className=cls;if(value!==undefined)node.textContent=String(value);return node;};
   const categories = {abbinamenti:"Abbinamenti",curiosita:"Curiosità",vitigni:"Vitigni",territori:"Territori",cultura:"Cultura"};
   const labels = {
+    preparing:"Preparazione",prepare_ai:"Preparazione editoriale",
     final_review:"Da approvare",approved:"Approvato",published:"Pubblicato",withdrawn:"Ritirato",rejected:"Rifiutato",
     not_published:"Non pubblicato",ai_review_failed:"Revisione non superata",uncertain:"Da verificare",failed:"Errore",
     awaiting_ai_review:"In attesa di revisione IA",ai_review_running:"Revisione IA",awaiting_ai_generation:"In attesa di copertina",
@@ -19,6 +20,12 @@
     ready:"Pronto",auto_pass:"Revisione superata",planned:"Pianificato"
   };
   const errorLabels = {
+    manual_disabled:"Gli ordini manuali sono in pausa.",invalid_brief:"Controlla i campi dell’incarico.",
+    manual_limit:"Hai raggiunto il limite mensile degli ordini.",agent_disabled:"L’agente non è abilitato.",
+    request_conflict:"Questo identificativo appartiene a un altro ordine. Aggiorna lo storico.",
+    duplicate:"Incarico già presente. Controlla lo storico e le attività recenti.",
+    image_budget_unavailable:"Copertine esaurite o disattivate. Puoi chiedere solo il testo.",
+    reuse_unavailable:"L’incarico originale è cambiato. Aggiorna i dati prima di procedere.",
     UNAUTHORIZED:"La sessione non è valida. Accedi nuovamente.",FORBIDDEN:"Questo account non è autorizzato al Control Center.",
     AUTH_SERVICE_UNAVAILABLE:"Accesso temporaneamente non disponibile.",SERVICE_UNAVAILABLE:"Il servizio non è raggiungibile. Riprova.",
     ORIGIN_NOT_ALLOWED:"Apri il Control Center dal dominio ufficiale MatchWine.",not_ready:"La consegna non è pronta per questa operazione.",
@@ -41,7 +48,7 @@
   const display = v=>labels[v]||((typeof v==="string"&&v)?v.replace(/_/g," "):"Non disponibile");
   const categoryLabel = v=>validCategory(v)?categories[v]:"Senza categoria";
   const fmtDate=v=>{if(typeof v!=="string")return "—";const d=new Date(v);return Number.isNaN(d.getTime())?"—":new Intl.DateTimeFormat("it-IT",{dateStyle:"medium",timeStyle:"short",timeZone:"Europe/Rome"}).format(d);};
-  function friendlyAgent(v){const names={general_manager:"General Manager",magazine_manager:"Magazine Manager",radar:"Radar",growth_manager:"Growth Manager",social_manager:"Social Manager"};
+  function friendlyAgent(v){const names={general_manager:"General Manager",social_marketing_manager:"Social Marketing Manager",magazine_manager:"Magazine Manager",radar:"Radar",growth_manager:"Growth Manager",social_manager:"Social Manager"};
     return names[v]||String(v||"Agente").replace(/_/g," ").replace(/\b\w/g,c=>c.toUpperCase());}
   function badge(status, custom){
     const type=["published","succeeded","passed","ready"].includes(status)?"green":
@@ -64,6 +71,7 @@
     if($("detail-dialog").open)$("detail-dialog").close();
   }
   function resetPrivate(){
+    clearOrders();
     generation++;detailGeneration++;refreshPending=false;authorized=false;data=null;detail=null;offset=0;view="overview";busy=false;actionBusy=false;confirmSpec=null;
     revokeCover();
     for(const id of ["metrics","overview-deliveries","all-deliveries","overview-tasks","agent-tasks","agent-list","detail-content"])$(id).replaceChildren();
@@ -104,6 +112,7 @@
   function setView(next, move=true){
     if(!["overview","magazine","agents"].includes(next))return;
     view=next;
+    if(next==="agents"&&authorized)loadOrders();
     for(const v of ["overview","magazine","agents"])$("view-"+v).hidden=v!==next;
     document.querySelectorAll("[data-view]").forEach(b=>{b.classList.toggle("active",b.dataset.view===next);if(b.dataset.view===next)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");});
     if(move)window.scrollTo({top:0,behavior:"auto"});
@@ -130,6 +139,7 @@
   }
   function draw(){
     const s=data.summary;
+    syncAgents();
     const state=$("connection");state.replaceChildren(el("span","state-dot"),document.createTextNode(" Connesso"));
     $("last-update").textContent="Aggiornato "+fmtDate(new Date().toISOString());
     $("top-caption").textContent=session?.user?.email||"Gestione editoriale";
@@ -271,12 +281,14 @@
   }
   async function openDetail(id){
     if(!authorized||!validId(id)||actionBusy)return;
+    $("detail-title").textContent="Articolo";
     const g=++detailGeneration;detail=null;revokeCover();$("detail-content").replaceChildren(el("p","muted","Caricamento della consegna…"));
     if(!$("detail-dialog").open)$("detail-dialog").showModal();$("detail-dialog").scrollTop=0;
     try{
       const d=await api({action:"delivery",delivery_id:id});
       if(g!==detailGeneration||!authorized)return;
       if(d.status!=="ok"||d.delivery_id!==id)throw new ApiError(502,"UPSTREAM_RESPONSE_INVALID");
+      if(!validCategory(d.category)&&validCategory(orderCategories.get(id)))d.category=orderCategories.get(id);
       detail=d;renderDetail(d);
       if(d.cover_available===true){
         try{
@@ -311,6 +323,7 @@
   async function perform(){
     if(!authorized||actionBusy||!confirmSpec)return;
     const {action,d}=confirmSpec;let body,doneText;
+    if(action==="manual_create"||action==="manual_continue"){await sendOrder(d);return;}
     if(action==="enable"||action==="pause"){body={action:"set_automation",enabled:action==="enable",confirm:true};doneText=action==="enable"?"Automazione riattivata.":"Automazione in pausa.";}
     else if(action==="unpublish"){body={action,slug:d.published_slug,confirm:true};doneText="Articolo ritirato dal catalogo.";}
     else{
@@ -371,7 +384,184 @@
     }
     // Same user token refresh: each API call still verifies the new token server-side.
   }
+  // STEP 47. Nessun dato del brief in localStorage. La coda procede anche a scheda chiusa.
+  const orderCategories=new Map();
+  let orderData=null,orderPage=0,orderGeneration=0,orderAttempt=null,orderLoading=false;
+  const magazine="magazine_manager";
+  const agentAvailable=slug=>data?.agents?.some(a=>a.slug===slug&&a.enabled===true)===true;
+  function clearOrders(){
+    orderGeneration++;orderLoading=false;orderPage=0;orderData=null;orderAttempt=null;orderCategories.clear();
+    $("order-form").reset();$("order-inputs").disabled=true;$("order-list").replaceChildren();
+    $("order-legacy").hidden=true;$("order-pages").hidden=true;$("order-page").textContent="";
+    $("order-search").open=false;$("order-recovery").open=false;
+    $("order-info").textContent="Verifica degli agenti…";$("order-budget").textContent="—";
+    $("order-refresh").disabled=false;$("order-resume").disabled=true;
+  }
+  function syncAgents(){
+    const a=$("order-agent");
+    for(const option of a.options)option.disabled=!agentAvailable(option.value);
+    if(!agentAvailable(a.value))a.value=Array.from(a.options).find(v=>!v.disabled)?.value||"";
+    orderScope();
+  }
+  function orderScope(){
+    const a=$("order-agent").value,m=a===magazine,cover=m&&$("order-cover").checked;
+    const enabled=orderData?.enabled===true,limit=enabled&&orderData.used>=orderData.monthly_limit;
+    const info=$("order-info");
+    info.className="muted";
+    info.textContent=!orderData?"Verifica del modulo…":!enabled?"Ordini manuali in pausa.":limit?
+      "Limite mensile raggiunto.":!a?"Nessun agente abilitato.":"Solo bozze private. La pubblicazione richiede la tua conferma.";
+    $("order-inputs").disabled=!enabled||limit||!agentAvailable(a)||actionBusy;
+    $("order-reuse").disabled=!enabled||limit||!agentAvailable(magazine)||actionBusy;
+    $("order-resume").disabled=!enabled||actionBusy;
+    $("order-editorial").hidden=!m;$("order-category").disabled=!m;
+    $("order-label").textContent=m?"Argomento dell’articolo":"Incarico";
+    $("order-title").placeholder=m?"Quale vino scegliere con il risotto ai porcini?":a==="general_manager"?
+      "Prepara il piano operativo dei prossimi 7 giorni":"Scrivi tre post per il lancio del Magazine";
+    $("order-notes").placeholder=m?"Taglio editoriale, vini da approfondire o pubblico.":"Obiettivo, destinatari e formato della proposta.";
+    $("order-search-label").textContent=m?"Ricerca delle fonti inclusa":"Aggiungi una ricerca web";
+    $("order-query").placeholder=m?"Se vuota, si usa l’argomento":"Lascia vuoto per lavorare senza web";
+    $("order-search-note").textContent=(m?"Fonti editoriali selezionate. ":a==="general_manager"?
+      "Ricerca sul web pubblico. ":"Fonti delle piattaforme social e di marketing. ")+"Evita dati privati e credenziali.";
+    $("order-scope").textContent=m?(cover?"Articolo, SEO, una copertina e revisione visiva.":"Solo testo e metadati. Per la consegna nel Magazine serve la copertina."):
+      ($("order-query").value.trim()?"Bozza con ricerca web.":"Bozza senza ricerca web.");
+  }
+  function showOrders(){
+    const rows=$("order-list"),d=orderData;rows.replaceChildren();
+    $("order-budget").textContent=fmt(d.used)+" / "+fmt(d.monthly_limit)+" nel mese";
+    $("order-legacy").hidden=!d.can_reuse;
+    for(const t of d.items){
+      if(!validId(t.id))continue;
+      const item=el("article","order-item"),top=el("div","order-line"),links=el("div","order-links");
+      top.append(el("p","muted",friendlyAgent(t.agent_slug)),badge(t.state));
+      item.append(top,el("h3","",t.title),el("p","muted",[fmtDate(t.created_at),
+        t.priority===5?"Alta":t.priority===1?"Bassa":"Normale",validCategory(t.category)?categoryLabel(t.category):""].filter(Boolean).join(" · ")));
+      if(t.error_code)item.append(el("p","error-text",t.error_code));
+      if(t.state==="uncertain"||t.state==="needs_attention")item.append(el("p","muted","Controlla lo stato prima di dare un altro incarico."));
+      if(validId(t.delivery_id)){
+        if(validCategory(t.category))orderCategories.set(t.delivery_id,t.category);
+        links.append(actionButton("Apri articolo","secondary small",()=>openDetail(t.delivery_id)));
+      }
+      if(t.has_result)links.append(actionButton("Leggi risultato","text-button",()=>orderResult(t.id)));
+      item.append(links);rows.append(item);
+    }
+    if(!rows.children.length)empty(rows,"Qui vedrai i lavori assegnati dalla dashboard.");
+    $("order-pages").hidden=d.total<=10;
+    $("order-page").textContent=(orderPage+1)+"–"+Math.min(orderPage+10,d.total)+" di "+d.total;
+    $("order-prev").disabled=orderPage===0;$("order-next").disabled=orderPage+10>=d.total;
+    orderScope();
+  }
+  async function loadOrders(page=orderPage){
+    if(!authorized||orderLoading||actionBusy)return;
+    const g=++orderGeneration;
+    orderLoading=true;$("order-refresh").disabled=true;
+    try{
+      const r=await api({action:"manual_list",offset:page});
+      if(g!==orderGeneration||!authorized)return;
+      if(r.status!=="ok"||!Array.isArray(r.items)||[r.used,r.monthly_limit,r.total].some(k=>num(k)===null))
+        throw new ApiError(502,"UPSTREAM_RESPONSE_INVALID");
+      orderPage=page;orderData=r;showOrders();
+    }catch(e){
+      if(g===orderGeneration&&!failAccess(e)){
+        orderData=null;orderScope();$("order-info").className="muted error";
+        $("order-info").textContent="Aggiornamento ordini non riuscito. "+errorText(e);
+      }
+    }finally{if(g===orderGeneration){orderLoading=false;$("order-refresh").disabled=false;}}
+  }
+  async function orderResult(id){
+    if(!authorized||actionBusy||!validId(id))return;
+    closeDetail();const g=++detailGeneration;
+    $("detail-title").textContent="Risultato dell’incarico";
+    const target=$("detail-content");empty(target,"Caricamento…");$("detail-dialog").showModal();$("detail-dialog").scrollTop=0;
+    try{
+      const r=await api({action:"manual_result",request_id:id});
+      if(g!==detailGeneration||!authorized)return;
+      if(r.id!==id||r.status!=="ok"||typeof r.output!=="string")throw new ApiError(502,"UPSTREAM_RESPONSE_INVALID");
+      target.replaceChildren(el("p","eyebrow",friendlyAgent(r.agent_slug)),el("h2","",r.title),renderMarkdown(r.output));
+      for(const [name,list] of [["Da verificare",r.verification_needed],["Azioni suggerite",r.next_actions]]){
+        const items=textArray(list);if(items.length){const block=section(name);for(const v of items)block.append(el("p","",v));target.append(block);}
+      }
+    }catch(e){if(g===detailGeneration&&!failAccess(e))empty(target,errorText(e));}
+  }
+  function confirmOrder(reuse=false,resume=false){
+    if(!authorized||!orderData?.enabled||actionBusy||$("confirm-dialog").open)return;
+    let d={action:"manual_continue",confirm:true};
+    let text="Controlla la coda di tutti gli agenti e avvia le fasi già autorizzate mai inviate. Possono comportare costi API.";
+    if(!resume){
+      const agent=reuse?magazine:$("order-agent").value,m=agent===magazine;
+      if(!agentAvailable(agent))return;
+      const fields={agent,title:reuse?"Cotechino e lenticchie: quale vino scegliere?":$("order-title").value.trim(),
+        notes:reuse?"":$("order-notes").value.trim(),priority:reuse?3:Number($("order-priority").value),
+        category:reuse?"abbinamenti":m?$("order-category").value:null,
+        query:reuse?null:($("order-query").value.trim()||null),cover:reuse||(m&&$("order-cover").checked),reuse};
+      if(Array.from(fields.title).length<3||(fields.query&&Array.from(fields.query).length<3)){
+        setNotice("Scrivi almeno tre caratteri per argomento e domanda di ricerca, se presente.","error");return;
+      }
+      const signature=JSON.stringify(fields);
+      if(orderAttempt?.signature!==signature)orderAttempt={signature,id:crypto.randomUUID()};
+      d={action:"manual_create",request_id:orderAttempt.id,...fields,confirm:true};
+      const search=m?"Ricerca documentale fino a 3 chiamate":fields.query?"Ricerca web fino a 2 chiamate":"Senza ricerca web";
+      text=friendlyAgent(agent)+" · "+(m?categoryLabel(fields.category):"Bozza privata")+"\n“"+fields.title+"”\n\n"+search+
+        (fields.cover?". Scrittura, preparazione editoriale, una copertina e revisione visiva.":". Una bozza di testo.")+
+        (reuse?" Si riutilizza il task in coda con il suo brief originale.":"")+
+        "\n\nAutorizzi i costi API di questo incarico. Nessuna pubblicazione automatica.";
+    }
+    confirmSpec={action:d.action,d};
+    $("confirm-title").textContent=resume?"Prosegui la coda":reuse?"Riprendi l’incarico":"Conferma incarico";
+    $("confirm-text").textContent=text;$("confirm-action").textContent=resume?"Prosegui":"Autorizza e avvia";
+    $("reason-wrap").hidden=true;$("category-wrap").hidden=true;$("confirm-error").hidden=true;
+    for(const id of ["confirm-action","confirm-cancel","confirm-close"])$(id).disabled=false;
+    $("confirm-dialog").showModal();
+  }
+  async function sendOrder(d){
+    const epoch=authEpoch,creating=d.action==="manual_create";
+    actionBusy=true;orderGeneration++;orderLoading=false;$("order-refresh").disabled=false;
+    for(const id of ["confirm-action","confirm-cancel","confirm-close"])$(id).disabled=true;
+    $("confirm-error").hidden=true;
+    try{
+      const r=await api(d);
+      if(epoch!==authEpoch||!authorized)return;
+      if(creating?(!["queued","existing"].includes(r.status)||r.id!==d.request_id):r.status!=="ok")
+        throw new ApiError(502,"UPSTREAM_RESPONSE_INVALID");
+      if(creating&&!d.reuse){
+        $("order-title").value="";$("order-query").value="";$("order-notes").value="";$("order-search").open=false;
+      }
+      orderAttempt=null;confirmSpec=null;$("confirm-dialog").close();actionBusy=false;
+      setNotice(creating?(r.status==="existing"?"Ordine già registrato.":"Incarico registrato. Puoi chiudere la dashboard."):
+        "Fasi inviate dalla coda · "+fmt(r.sent));
+      orderPage=0;await loadOrders(0);await loadOverview(offset,false);
+    }catch(e){
+      if(epoch!==authEpoch||failAccess(e))return;
+      $("confirm-error").textContent=(!e.status||e.status>=500)?
+        "Esito incerto. Chiudi e aggiorna gli incarichi prima di riprovare.":errorText(e);
+      $("confirm-error").hidden=false;
+    }finally{if(epoch===authEpoch){actionBusy=false;$("confirm-cancel").disabled=false;$("confirm-close").disabled=false;}}
+  }
+  function setupOrders(){
+    $("order-form").addEventListener("submit",e=>{e.preventDefault();confirmOrder();});
+    $("order-agent").addEventListener("change",()=>{$("order-query").value="";orderScope();});
+    $("order-cover").addEventListener("change",orderScope);$("order-query").addEventListener("input",orderScope);
+    $("order-reuse").addEventListener("click",()=>confirmOrder(true));
+    $("order-resume").addEventListener("click",()=>confirmOrder(false,true));
+    $("order-refresh").addEventListener("click",()=>loadOrders());
+    $("order-prev").addEventListener("click",()=>loadOrders(Math.max(0,orderPage-10)));
+    $("order-next").addEventListener("click",()=>loadOrders(orderPage+10));
+    $("new-article").addEventListener("click",()=>{
+      if(!agentAvailable(magazine)){setNotice("Magazine Manager non abilitato.","error");return;}
+      if($("order-agent").value!==magazine&&($("order-title").value||$("order-notes").value||$("order-query").value)){
+        setView("agents");setNotice("Hai una bozza per un altro agente. Verifica i campi prima di cambiare agente.");return;
+      }
+      $("order-agent").value=magazine;orderScope();setView("agents");
+    });
+    setInterval(()=>{
+      if(view==="agents"&&authorized&&document.visibilityState==="visible"&&!actionBusy&&!busy&&
+        !$("confirm-dialog").open&&!$("detail-dialog").open&&
+        orderData?.items.some(t=>["queued","running","prepare_ai","preparing","awaiting_ai_generation","generating","awaiting_ai_review","ai_review_running"].includes(t.state)))
+        loadOrders();
+    },20000);
+  }
+
   function setup(){
+    setupOrders();
     $("login").addEventListener("click",signIn);$("logout").addEventListener("click",signOut);$("auth-logout").addEventListener("click",signOut);
     $("refresh").addEventListener("click",()=>loadOverview(offset,false));
     document.querySelectorAll("[data-view],[data-go]").forEach(b=>b.addEventListener("click",()=>{

@@ -14,9 +14,9 @@
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="apple-touch-icon" href="./assets/icon-180.png">
   <link rel="icon" href="./assets/icon-192.png">
-  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./style.css?v=47">
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0"></script>
-  <script defer src="./app.js"></script>
+  <script defer src="./app.js?v=47"></script>
 </head>
 <body>
   <a class="skip" href="#main">Vai al contenuto</a>
@@ -79,18 +79,69 @@
               <p class="muted">Solo tu puoi pubblicare un articolo.</p>
             </section>
           </div>
-          <section class="panel"><div class="section-head"><div><h2>Attività recente</h2><p>Ultime operazioni degli agenti</p></div><button type="button" class="text-button" data-go="agents">Vedi agenti ›</button></div><div id="overview-tasks"></div></section>
+          <section class="panel"><div class="section-head"><div><h2>Attività recente</h2><p>Ultime operazioni degli agenti</p></div><button type="button" class="text-button" data-go="agents">Assegna incarico ›</button></div><div id="overview-tasks"></div></section>
         </section>
 
         <section id="view-magazine" class="view" hidden>
-          <div class="heading"><div><p class="eyebrow">Redazione MatchWine</p><h1>Magazine</h1><p id="delivery-count" class="subtitle">Articoli in lavorazione</p></div></div>
+          <div class="heading"><div><p class="eyebrow">Redazione MatchWine</p><h1>Magazine</h1><p id="delivery-count" class="subtitle">Articoli in lavorazione</p></div><button id="new-article" class="primary" type="button">Nuovo articolo</button></div>
           <section class="panel"><div class="section-head"><div><h2>Consegne editoriali</h2><p>Apri una consegna per verificare articolo, copertina e fonti.</p></div></div><div id="all-deliveries" class="delivery-list"></div>
             <div class="pagination"><button id="previous" type="button" class="secondary small" disabled>‹ Indietro</button><span id="pagination-info">—</span><button id="next" type="button" class="secondary small" disabled>Avanti ›</button></div>
           </section>
         </section>
 
         <section id="view-agents" class="view" hidden>
-          <div class="heading"><div><p class="eyebrow">Operazioni</p><h1>Agenti</h1><p class="subtitle">Stato e attività degli agenti registrati</p></div></div>
+          <div class="heading"><div><p class="eyebrow">Control Center</p><h1>Agenti</h1><p class="subtitle">Assegna un incarico e segui il lavoro del team.</p></div></div>
+          <div class="orders-grid">
+            <section class="panel order-panel" aria-labelledby="order-heading">
+              <div class="section-head"><h2 id="order-heading">Nuovo incarico</h2><span class="badge wine" id="order-budget">Verifica in corso</span></div>
+              <p id="order-info" class="muted" role="status">Verifica degli agenti…</p>
+              <form id="order-form" autocomplete="off">
+                <fieldset id="order-inputs" disabled>
+                  <legend class="sr-order">Dettagli del lavoro</legend>
+                  <div class="order-pair">
+                    <div><label for="order-agent">Agente</label>
+                    <select id="order-agent" required>
+                      <option value="magazine_manager">Magazine Manager</option>
+                      <option value="social_marketing_manager">Social Marketing Manager</option>
+                      <option value="general_manager">General Manager</option>
+                    </select></div>
+                    <div><label for="order-priority">Priorità</label>
+                    <select id="order-priority"><option value="5">Alta</option><option value="3" selected>Normale</option><option value="1">Bassa</option></select></div>
+                  </div>
+                  <label for="order-title" id="order-label">Argomento dell’articolo</label>
+                  <input id="order-title" required minlength="3" maxlength="150" placeholder="Quale vino scegliere con il risotto ai porcini?">
+                  <div id="order-editorial">
+                    <label for="order-category">Categoria</label>
+                    <select id="order-category" required><option value="">Scegli una categoria</option><option value="abbinamenti">Abbinamenti</option><option value="curiosita">Curiosità</option><option value="vitigni">Vitigni e vini</option><option value="territori">Territori</option><option value="cultura">Cultura</option></select>
+                    <label class="order-check"><input id="order-cover" type="checkbox" checked> Genera una copertina e verifica l’immagine</label>
+                  </div>
+                  <label for="order-notes">Indicazioni <span>facoltative</span></label>
+                  <textarea rows="3" id="order-notes" maxlength="1200" placeholder="Indica il taglio, i vini da approfondire o il pubblico a cui rivolgerti."></textarea>
+                  <details id="order-search">
+                    <summary id="order-search-label">Ricerca delle fonti inclusa</summary>
+                    <label for="order-query">Domanda per la ricerca web</label>
+                    <input id="order-query" minlength="3" maxlength="220">
+                    <p class="muted" id="order-search-note"></p>
+                  </details>
+                  <div class="order-bottom"><p id="order-scope" class="muted"></p><button id="order-send" type="submit" class="primary">Assegna incarico</button></div>
+                </fieldset>
+              </form>
+            </section>
+            <section class="panel order-history" aria-labelledby="order-history-title">
+              <div class="section-head"><h2 id="order-history-title">Incarichi manuali</h2><button id="order-refresh" type="button" class="text-button">Aggiorna</button></div>
+              <div id="order-legacy" hidden><p class="eyebrow">Già in coda</p><h3>Cotechino e lenticchie: quale vino scegliere?</h3>
+                <p>Riprendi il brief esistente con ricerca, copertina e revisione.</p>
+                <button type="button" class="secondary small" id="order-reuse">Riprendi incarico</button></div>
+              <div id="order-list"></div>
+              <div id="order-pages" class="pagination" hidden>
+                <button type="button" id="order-prev" class="secondary small">‹ Indietro</button><span id="order-page"></span><button type="button" id="order-next" class="secondary small">Avanti ›</button>
+              </div>
+              <details id="order-recovery"><summary>Incarichi in attesa</summary>
+                <p class="muted">Puoi avviare le fasi già autorizzate che non sono mai state inviate. Le fasi già inviate, fallite o di esito incerto richiedono una verifica.</p>
+                <button type="button" id="order-resume" class="secondary small">Verifica e prosegui</button>
+              </details>
+            </section>
+          </div>
           <section class="panel"><div class="section-head"><div><h2>Il team</h2><p>L'abilitazione di un agente non indica che sia in esecuzione.</p></div></div><div id="agent-list" class="agent-grid"></div></section>
           <section class="panel"><div class="section-head"><div><h2>Attività recente</h2><p>Ultime 12 operazioni registrate</p></div></div><div id="agent-tasks"></div></section>
         </section>

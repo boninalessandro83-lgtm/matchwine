@@ -159,3 +159,38 @@ textarea{resize:vertical;min-height:95px}
 @media(max-width:1050px){.shell{grid-template-columns:206px minmax(0,1fr)}.sidebar{padding:25px 14px}.main{padding:25px 23px 40px}.topbar{padding:0 23px}.dashboard-grid{grid-template-columns:1fr}.side-nav{gap:4px}.metric-grid{gap:10px}.panel{padding:20px}}
 @media(max-width:730px){.shell{display:block}.sidebar,.top-caption{display:none}.topbar{height:auto;min-height:73px;padding:calc(11px + env(safe-area-inset-top)) 16px 11px;gap:12px}.mobile-brand{display:block;width:151px;min-width:0}.mobile-brand img{width:100%;display:block}.mobile-brand span{font-size:.57rem;letter-spacing:.11em;margin-top:3px}.main{padding:22px 15px calc(88px + env(safe-area-inset-bottom))}.view{gap:15px}.heading{align-items:flex-start;margin:0 0 1px}.heading h1{font-size:2rem}.heading .eyebrow{font-size:.67rem}.connected{font-size:.68rem;padding:6px 8px;margin-top:9px}.panel{padding:17px;border-radius:14px}.automation{display:grid;gap:13px}.automation-main{gap:12px}.automation-icon{width:44px;height:44px;border-radius:12px;font-size:1.35rem}.automation>button{width:100%}.automation h2{font-size:1.18rem}.automation .eyebrow{font-size:.65rem}.metric-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.metric{padding:14px}.metric strong{font-size:1.8rem}.metric-label{min-height:unset}.dashboard-grid{gap:15px}.mobile-nav{display:flex;position:fixed;bottom:0;left:0;right:0;background:white;border-top:1px solid var(--line);z-index:5;justify-content:space-around;padding:5px 5px calc(5px + env(safe-area-inset-bottom))}.mobile-nav .nav-button{display:grid;justify-items:center;gap:3px;padding:7px 10px;font-size:.7rem;min-width:31%;text-align:center}.mobile-nav .nav-button span{font-size:1.25rem}.agent-grid{grid-template-columns:1fr}.dialog-body{padding:16px}.dialog-top{padding:14px 16px}.review-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.detail-header h3{font-size:1.4rem}.auth-card{padding:30px 24px}.detail-actions>button{flex:1 1 43%}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;scroll-behavior:auto!important}}
+
+/* Ordini manuali */
+.orders-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start;gap:20px;min-width:0}
+.orders-grid .section-head{flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.orders-grid .muted,.orders-grid label span{color:#655e59}
+.order-panel fieldset{margin:0;padding:0;border:0;min-width:0}
+.sr-order{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.order-panel label{display:block;font-size:.88rem;font-weight:650;margin:15px 0 6px}
+.order-panel label span{font-size:.8rem;font-weight:400}
+.order-panel input:not([type=checkbox]){width:100%;font:inherit;padding:11px;border:1px solid #d6cec7;background:white;color:var(--ink);border-radius:9px}
+.order-panel input:focus-visible,.orders-grid summary:focus-visible{outline:3px solid #b68b49;outline-offset:3px}
+.order-pair{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(110px,1fr);gap:12px}
+.order-panel .order-check{display:flex;align-items:center;gap:9px;font-weight:520}
+.order-check input{width:18px;height:18px;flex-shrink:0;margin:0;accent-color:var(--wine)}
+.orders-grid details{padding:14px 0 0}
+.orders-grid summary{color:var(--wine);font-weight:620;font-size:.86rem;cursor:pointer}
+.orders-grid details p{margin:8px 0}
+.order-bottom{border-top:1px solid var(--line);margin-top:20px;padding-top:16px;display:grid;gap:12px}
+.order-bottom button{width:100%}
+#order-legacy{border-radius:12px;background:#faf4e9;padding:16px;margin:6px 0 14px}
+#order-legacy p:not(.eyebrow){font-size:.85rem;margin:6px 0 12px;color:#62533f}
+#order-legacy .eyebrow{color:#81581a}
+#order-info.error{color:var(--red)}
+.order-item{padding:16px 0;border-top:1px solid var(--line);display:grid;gap:7px;overflow-wrap:anywhere}
+.order-item h3{font-size:.98rem}
+.order-item .muted{font-size:.8rem}
+.order-line,.order-links{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:space-between}
+.order-links{justify-content:start}
+.order-links button{font-size:.82rem;min-height:36px}
+#order-recovery{border-top:1px solid var(--line)}
+#order-recovery summary{color:#665b58;font-weight:520}
+#confirm-text{overflow-wrap:anywhere;white-space:pre-line}
+#order-list .empty{text-align:left}
+@media(max-width:1120px){.orders-grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:730px){.orders-grid{gap:15px}.orders-grid select,.orders-grid textarea,.order-panel input:not([type=checkbox]){font-size:16px}.order-pair{grid-template-columns:minmax(0,1fr)}.heading button{max-width:45%}}
