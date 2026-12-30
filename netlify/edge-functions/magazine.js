@@ -1,11 +1,11 @@
-// MatchWine Magazine web renderer v1.0.0 — runs only at /magazine and /magazine/*.
+// MatchWine Magazine web renderer v1.2.0 — runs only at /magazine and /magazine/*.
 // No database credentials, admin access, cookies, AI calls, dependencies or writes.
 // The existing public Supabase API is the sole source of published articles.
 export const config = {path:["/magazine","/magazine/*"]};
 const API="https://cjjzpejwczllqwtquszm.supabase.co/functions/v1/matchwine-magazine-public";
 const SITE="https://matchwine.it";
 const BASE="/magazine/";
-const VERSION="1.0.0";
+const VERSION="1.2.0";
 const PAGE=12, SM_PAGE=24, MAX_OFFSET=10000, MAX_JSON=256*1024, MAX_IMAGE=10*1024*1024;
 const CATS={
   abbinamenti:{name:"Abbinamenti",description:"Il dialogo tra ciò che mettiamo nel piatto e ciò che versiamo nel calice."},
@@ -152,12 +152,12 @@ function markdownBody(md,sources){
 }
 function nav(active,allActive){
   let arr=[["","Tutti"],...Object.entries(CATS).map(([k,v])=>[k,v.name])];
-  return '<nav class="categories" aria-label="Categorie del Magazine"><div class="wrap category-inner">'+arr.map(([k,label])=>{
+  return '<nav class="categories" aria-label="Categorie del Magazine"><div class="category-inner">'+arr.map(([k,label])=>{
     const current=(k===active&&Boolean(active))||(!k&&allActive);return '<a href="'+esc(catPath(k))+'"'+(current?' class="current" aria-current="page"':'')+'>'+esc(label)+'</a>';
   }).join("")+'</div></nav>';
 }
 function header(active,allActive){
-  return '<a class="skip" href="#main">Salta al contenuto</a><header class="masthead"><div class="wrap masthead-inner"><a class="brand" href="'+BASE+'" aria-label="MatchWine Magazine"><img src="/magazine-assets/logo.webp" width="1095" height="289" alt="MatchWine"><span>MAGAZINE</span></a><a class="home-link" href="/">Torna a MatchWine <span aria-hidden="true">↗</span></a></div>'+nav(active,allActive)+'</header>';
+  return '<a class="skip" href="#main">Salta al contenuto</a><header class="masthead"><div class="wrap masthead-inner"><a class="brand" href="'+BASE+'" aria-label="MatchWine Magazine"><img src="/magazine-assets/logo.webp" width="1095" height="289" alt="MatchWine"><span>MAGAZINE</span></a>'+nav(active,allActive)+'<a class="home-link" href="/">Torna a MatchWine <span aria-hidden="true">↗</span></a></div></header>';
 }
 function footer(){
   return '<footer class="footer"><div class="wrap footer-inner"><div><a href="'+BASE+'" class="footer-brand">MatchWine <span>Magazine</span></a><p>A ciascun piatto il suo calice.</p></div><div class="footer-links"><a href="/">Sommelier digitale</a><a href="/privacy.html">Privacy e informazioni legali</a></div><p class="copyright">© '+new Date().getUTCFullYear()+' MatchWine</p></div></footer>';
@@ -177,12 +177,12 @@ function layout({title,description,canonical,active="",allActive=false,body,arti
       publisher:{"@type":"Organization",name:"MatchWine",url:SITE,logo:{"@type":"ImageObject",url:SITE+"/magazine-assets/logo.webp"}}};
     ld='<script type="application/ld+json" nonce="'+nonce+'">'+JSON.stringify(value).replace(/[<>&\u2028\u2029]/g,c=>"\\u"+c.charCodeAt(0).toString(16).padStart(4,"0"))+'</script>';
   }
-  const doc='<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#641b31"><title>'+esc(title)+'</title><meta name="description" content="'+esc(description)+'"><meta name="robots" content="'+(noindex?'noindex,nofollow':'index,follow,max-image-preview:large')+'"><link rel="canonical" href="'+esc(url)+'"><link rel="stylesheet" href="/magazine-assets/style.css">'+metadata+ld+'</head><body>'+header(active,allActive)+'<main id="main">'+body+'</main>'+footer()+'</body></html>';
+  const doc='<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#641b31"><title>'+esc(title)+'</title><meta name="description" content="'+esc(description)+'"><meta name="robots" content="'+(noindex?'noindex,nofollow':'index,follow,max-image-preview:large')+'"><link rel="canonical" href="'+esc(url)+'"><link rel="stylesheet" href="/magazine-assets/style.css?v=1.2.0">'+metadata+ld+'</head><body>'+header(active,allActive)+'<main id="main">'+body+'</main>'+footer()+'</body></html>';
   return new Response(head?null:doc,{status,headers:h});
 }
 function card(a,featured=false){
-  const href=articlePath(a.slug),cover=imagePath(a.slug),len=featured?"":" loading=\"lazy\"";
-  return '<article class="'+(featured?"feature":"article-card")+'"><a class="card-image" href="'+href+'" tabindex="-1" aria-hidden="true"><img src="'+cover+'" width="1536" height="864" alt=""'+len+' decoding="async"></a><div class="card-content"><div class="article-meta"><a class="category-label" href="'+esc(catPath(a.category))+'">'+esc(CATS[a.category].name)+'</a><time datetime="'+esc(a.published_at)+'">'+esc(formatDate(a.published_at))+'</time></div><h2><a href="'+href+'">'+esc(a.title)+'</a></h2><p>'+esc(a.excerpt)+'</p><a class="read-more" href="'+href+'">Leggi l’articolo <span aria-hidden="true">→</span></a></div></article>';
+  const href=articlePath(a.slug),cover=imagePath(a.slug),len=featured?' fetchpriority="high"':' loading="lazy"';
+  return '<article class="'+(featured?"feature":"article-card")+'"><a class="card-image" href="'+href+'" tabindex="-1" aria-hidden="true"><img src="'+cover+'" width="1536" height="864" alt=""'+len+' decoding="async"></a><div class="card-content">'+(featured?'<p class="feature-kicker"><span></span>In evidenza</p>':'')+'<div class="article-meta"><a class="category-label" href="'+esc(catPath(a.category))+'">'+esc(CATS[a.category].name)+'</a><time datetime="'+esc(a.published_at)+'">'+esc(formatDate(a.published_at))+'</time></div><h2><a href="'+href+'">'+esc(a.title)+'</a></h2><p>'+esc(a.excerpt)+'</p><a class="read-more" href="'+href+'">Leggi l’articolo <span aria-hidden="true">→</span></a></div></article>';
 }
 function pagination(category,page,total){
   if(total<=PAGE)return "";const pages=Math.min(Math.ceil(total/PAGE),Math.floor(MAX_OFFSET/PAGE)+1);
@@ -192,14 +192,14 @@ function archive(category,page,articles,total,head){
   const isHome=!category&&page===1;
   const title=category?CATS[category].name+" | MatchWine Magazine":"MatchWine Magazine | Cultura del vino e del cibo";
   const description=category?CATS[category].description:MAIN_DESC;
-  const hero=isHome?'<section class="intro"><div class="wrap intro-inner"><div class="intro-brand"><span></span> IL MAGAZINE DI MATCHWINE <span></span></div><h1>Il gusto di conoscere<span>.</span></h1><p>Abbinamenti, curiosità e storie dal mondo dell’enogastronomia.</p></div></section>':'<section class="category-intro wrap"><a class="breadcrumb" href="'+BASE+'">Magazine</a><h1>'+esc(category?CATS[category].name:"Tutti gli articoli")+'</h1><p>'+esc(description)+'</p></section>';
+  const hero=isHome?'<section class="edition-heading wrap"><h1>Il gusto di conoscere<span>.</span></h1><p>Storie di vino, cibo e cultura. <br>Il piacere di scoprire l’enogastronomia.</p></section>':'<section class="category-intro wrap"><a class="breadcrumb" href="'+BASE+'">Magazine</a><h1>'+esc(category?CATS[category].name:"Tutti gli articoli")+'</h1><p>'+esc(description)+'</p></section>';
   let items="";
   if(!articles.length){
-    items='<section class="empty-state"><div class="empty-rule"></div><h2>'+(category?"Nessun articolo in questa categoria":"Il Magazine sta per iniziare")+'</h2><p>'+(category?"Torna al Magazine per esplorare le altre categorie.":"Stiamo preparando i primi articoli della redazione. Torna a trovarci per scoprire nuove storie, curiosità e abbinamenti.")+'</p>'+(category?'<a class="button" href="'+BASE+'">Tutti gli articoli</a>':'<a class="button" href="/">Scopri MatchWine</a>')+'</section>';
+    items='<section class="empty-catalogue"><p>'+(category?"Nessun articolo in questa categoria.":"Non ci sono ancora articoli pubblicati.")+'</p>'+(category?'<a class="read-more" href="'+BASE+'">Tutti gli articoli <span aria-hidden="true">→</span></a>':'')+'</section>';
   }else if(isHome){
-    items='<section class="feature-section" aria-label="Ultimo articolo"><div class="section-label"><h2>In evidenza</h2><span></span></div>'+card(articles[0],true)+'</section>';
-    if(articles.length>1)items+='<section class="latest"><div class="section-label"><h2>Ultimi articoli</h2><span></span></div><div class="card-grid">'+articles.slice(1).map(a=>card(a)).join("")+'</div></section>';
-  }else{items='<section class="latest"><div class="section-label"><h2>Articoli</h2><span></span></div><div class="card-grid">'+articles.map(a=>card(a)).join("")+'</div></section>';}
+    items='<section class="feature-section" aria-label="Ultimo articolo">'+card(articles[0],true)+'</section>';
+    if(articles.length>1)items+='<section class="latest"><div class="section-label"><h2>Ultimi articoli</h2><span></span></div><div class="card-grid'+(articles.length===3?' two':articles.length===2?' single':'')+'">'+articles.slice(1).map(a=>card(a)).join("")+'</div></section>';
+  }else{items='<section class="latest"><div class="section-label"><h2>Articoli</h2><span></span></div><div class="card-grid'+(articles.length===2?' two':articles.length===1?' single':'')+'">'+articles.map(a=>card(a)).join("")+'</div></section>';}
   return layout({title:(page>1?title+" – Pagina "+page:title),description,canonical:catPath(category,page),active:category,allActive:!category,noindex:Boolean(category&&!articles.length),
     body:hero+'<div class="wrap archive-content">'+items+pagination(category,page,total)+'</div>',head});
 }
