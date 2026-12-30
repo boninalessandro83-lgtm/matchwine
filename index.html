@@ -412,6 +412,67 @@
     #mwFreeCatalogToggle:disabled { opacity:.6; cursor:wait; }
 </style>
 
+<style id="mwMagazineBannerStyles">
+    /* MatchWine Magazine: accesso editoriale, autonomo dal motore di abbinamento. */
+    #mwMagazineBanner {
+        position: relative;
+        isolation: isolate;
+        display: flex;
+        align-items: center;
+        box-sizing: border-box;
+        width: 100%;
+        max-width: 36rem;
+        min-height: 88px;
+        aspect-ratio: 4.5 / 1;
+        margin-top: 12px !important;
+        padding: 9px clamp(14px, 4.5vw, 21px);
+        overflow: hidden;
+        border: 1px solid #c5a059;
+        border-radius: 16px;
+        background: #590e20;
+        color: #fff3dc;
+        text-align: left;
+        text-decoration: none;
+        font-family: "Cormorant Garamond", Georgia, serif;
+        cursor: pointer;
+        -webkit-tap-highlight-color: rgba(197, 160, 89, .22);
+    }
+    #mwMagazineBanner::before {
+        content: "";
+        position: absolute;
+        z-index: -2;
+        inset: 0 0 0 40%;
+        background: url("/images/matchwine-magazine-banner.webp") 70% 66% / cover no-repeat;
+    }
+    #mwMagazineBanner::after {
+        content: "";
+        position: absolute;
+        z-index: -1;
+        inset: 0;
+        background: linear-gradient(90deg, #590e20 0%, #590e20 29%, rgba(89,14,32,.98) 42%, rgba(89,14,32,.72) 51%, rgba(89,14,32,.12) 68%, transparent 80%);
+        pointer-events: none;
+    }
+    #mwMagazineBanner .mw-magazine-copy { display: flex; flex-direction: column; align-items: flex-start; }
+    #mwMagazineBanner .mw-magazine-brand { color: #fff3dc; font-size: clamp(15px, 4vw, 19px); font-style: italic; font-weight: 600; line-height: 1; }
+    #mwMagazineBanner .mw-magazine-title { color: #f7e5be; font-size: clamp(18px, 5vw, 22px); font-weight: 600; letter-spacing: .01em; line-height: 1.05; }
+    #mwMagazineBanner .mw-magazine-cta { display: block; margin-top: 5px; color: #fff3dc; font-size: clamp(12px, 3.6vw, 15px); font-weight: 600; font-style: italic; line-height: 1.05; }
+    #mwMagazineBanner .mw-magazine-arrow { margin-left: 3px; font-family: Georgia, serif; font-style: normal; }
+    #mwMagazineBanner:focus-visible { outline: 2px solid #a37f37; outline-offset: 3px; }
+    @media (hover: hover) {
+        #mwMagazineBanner:hover { border-color: #e0c47e; }
+        #mwMagazineBanner:hover .mw-magazine-cta { text-decoration: underline; text-underline-offset: 3px; }
+    }
+    /* Solo home, come la pergamena: nessun banner durante risultati, attese, quiz o classifica. */
+    main:has(#welcomeState.hidden) #mwMagazineBanner,
+    main:has(#triviaWidgetContainer.hidden) #mwMagazineBanner,
+    main:has(#resultsContainer:not(.hidden)) #mwMagazineBanner,
+    main:has(#loadingState:not(.hidden)) #mwMagazineBanner,
+    main:has(#triviaContentBox:not(.hidden)) #mwMagazineBanner,
+    main:has(#leaderboardContentBox:not(.hidden)) #mwMagazineBanner {
+        display: none !important;
+    }
+</style>
+
 </head>
 <body class="bg-[#faf7f2] text-stone-900 max-w-md mx-auto font-sans antialiased shadow-2xl relative min-h-screen flex flex-col page-container">
     
@@ -837,6 +898,15 @@
         </div>
 
       
+        <!-- MATCHWINE | MAGAZINE (intera superficie cliccabile) -->
+        <a id="mwMagazineBanner" href="/magazine/" aria-label="MatchWine Magazine – Esplora gli articoli">
+            <span class="mw-magazine-copy">
+                <span class="mw-magazine-brand">MatchWine</span>
+                <span class="mw-magazine-title">MAGAZINE</span>
+                <span class="mw-magazine-cta">Esplora gli articoli <span class="mw-magazine-arrow" aria-hidden="true">→</span></span>
+            </span>
+        </a>
+
         <!-- MATCHWINE | CURIOSITÀ ENOLOGICA DEL GIORNO -->
         <section id="curiositaGiornoContainer" class="w-full max-w-xl mt-3 px-1" aria-labelledby="curiositaGiornoTitolo">
             <div class="relative w-full overflow-hidden" style="aspect-ratio: 2 / 1; min-height: 190px;">
