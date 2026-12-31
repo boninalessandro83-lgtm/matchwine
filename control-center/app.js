@@ -422,8 +422,38 @@
     $("order-query").placeholder=m?"Se vuota, si usa l’argomento":"Lascia vuoto per lavorare senza web";
     $("order-search-note").textContent=(m?"Fonti editoriali selezionate. ":a==="general_manager"?
       "Ricerca sul web pubblico. ":"Fonti delle piattaforme social e di marketing. ")+"Evita dati privati e credenziali.";
-    $("order-scope").textContent=m?(cover?"Articolo, SEO, una copertina e revisione visiva.":"Solo testo e metadati. Per la consegna nel Magazine serve la copertina."):
+    $("order-scope").textContent=m&&orderData?.excellence_v3?
+      "Excellence V3 · Due ricerche, revisione del testo e fino a due riscritture. "+(cover?"Copertina solo dopo i controlli.":"Solo testo e metadati."):m?(cover?"Articolo, SEO, una copertina e revisione visiva.":"Solo testo e metadati. Per la consegna nel Magazine serve la copertina."):
       ($("order-query").value.trim()?"Bozza con ricerca web.":"Bozza senza ricerca web.");
+  }
+  function showReview48(item,t){
+    const r=t.editorial_v3;
+    if(!r||typeof r!=="object")return;
+    const stage={research:"Ricerca delle fonti",verify:"Seconda ricerca documentale",
+      write:r.attempt>1?"Riscrittura":"Prima stesura",review:"Revisione del testo",
+      passed:"Testo revisionato",blocked:"Testo fermato"}[r.phase];
+    if(!stage)return;
+    const line=el("p","muted",[t.state==="uncertain"?"Verifica lo stato del lavoro":stage,
+      r.attempt>0?"Stesura "+fmt(r.attempt)+" di 3":null,r.words?fmt(r.words)+" parole":null].filter(Boolean).join(" · "));
+    item.append(line);
+    if(r.scores&&typeof r.scores==="object"){
+      const panel=el("details",""),title=el("summary","","Valutazione del testo · IA");
+      panel.append(title);
+      const scores=[["enology","Enologia",95],["journalism","Scrittura",90],["originality","Originalità",90],
+        ["usefulness","Utilità",90],["seo","SEO",90],["brand","Stile MatchWine",95]];
+      for(const [k,l,min] of scores){
+        const n=num(r.scores[k]);if(n!==null)panel.append(el("p",n<min?"error-text":"muted",l+" "+n+"/100 · minimo "+min));
+      }
+      panel.append(el("p","muted","Giudizi del revisore sul testo e sulle sintesi delle fonti. La pubblicazione richiede la tua conferma."));
+      item.append(panel);
+    }
+    if(r.phase==="blocked"){
+      const reason={MW48_REVISIONS_EXHAUSTED:"Il testo non ha superato i controlli in tre stesure.",
+        MW48_NO_LOCAL_EVIDENCE:"Mancano riscontri collegabili alle fonti.",
+        MW48_AUTHORIZATION_STOPPED:"Autorizzazione sospesa durante il lavoro."}[t.error_code]||"Verifica l’errore prima di assegnare un altro incarico.";
+      item.append(el("p","error-text",reason+" Nessuna copertina avviata."));
+      for(const msg of textArray(r.issues))item.append(el("p","review-note",msg));
+    }
   }
   function showOrders(){
     const rows=$("order-list"),d=orderData;rows.replaceChildren();
@@ -435,6 +465,7 @@
       top.append(el("p","muted",friendlyAgent(t.agent_slug)),badge(t.state));
       item.append(top,el("h3","",t.title),el("p","muted",[fmtDate(t.created_at),
         t.priority===5?"Alta":t.priority===1?"Bassa":"Normale",validCategory(t.category)?categoryLabel(t.category):""].filter(Boolean).join(" · ")));
+      showReview48(item,t);
       if(t.error_code)item.append(el("p","error-text",t.error_code));
       if(t.state==="uncertain"||t.state==="needs_attention")item.append(el("p","muted","Controlla lo stato prima di dare un altro incarico."));
       if(validId(t.delivery_id)){
@@ -499,9 +530,10 @@
       const signature=JSON.stringify(fields);
       if(orderAttempt?.signature!==signature)orderAttempt={signature,id:crypto.randomUUID()};
       d={action:"manual_create",request_id:orderAttempt.id,...fields,confirm:true};
-      const search=m?"Ricerca documentale fino a 3 chiamate":fields.query?"Ricerca web fino a 2 chiamate":"Senza ricerca web";
+      const v3=m&&orderData?.excellence_v3===true;
+      const search=v3?"Due ricerche web, fino a 3 chiamate strumento ciascuna. Fino a 3 stesure e 3 revisioni, incluse le correzioni automatiche":m?"Ricerca documentale fino a 3 chiamate":fields.query?"Ricerca web fino a 2 chiamate":"Senza ricerca web";
       text=friendlyAgent(agent)+" · "+(m?categoryLabel(fields.category):"Bozza privata")+"\n“"+fields.title+"”\n\n"+search+
-        (fields.cover?". Scrittura, preparazione editoriale, una copertina e revisione visiva.":". Una bozza di testo.")+
+        (v3?(fields.cover?". Una copertina e la sua revisione visiva solo dopo il superamento dei controlli.":". Solo testo e metadati."):(fields.cover?". Scrittura, preparazione editoriale, una copertina e revisione visiva.":". Una bozza di testo."))+
         (reuse?" Si riutilizza il task in coda con il suo brief originale.":"")+
         "\n\nAutorizzi i costi API di questo incarico. Nessuna pubblicazione automatica.";
     }
