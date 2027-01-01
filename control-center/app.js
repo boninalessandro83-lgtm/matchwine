@@ -422,7 +422,8 @@
     $("order-query").placeholder=m?"Se vuota, si usa l’argomento":"Lascia vuoto per lavorare senza web";
     $("order-search-note").textContent=(m?"Fonti editoriali selezionate. ":a==="general_manager"?
       "Ricerca sul web pubblico. ":"Fonti delle piattaforme social e di marketing. ")+"Evita dati privati e credenziali.";
-    $("order-scope").textContent=m&&orderData?.excellence_v3?
+    $("order-scope").textContent=m&&orderData?.excellence_v3&&orderData?.editorial_workflow==="6.0.0"?
+      "Redazione 6.0 · Ricerca, scrittura e revisione. Una riscrittura se necessaria. "+(cover?"Copertina solo dopo i controlli.":"Solo testo e metadati."):m&&orderData?.excellence_v3?
       "Excellence V3 · Due ricerche, revisione del testo e fino a due riscritture. "+(cover?"Copertina solo dopo i controlli.":"Solo testo e metadati."):m?(cover?"Articolo, SEO, una copertina e revisione visiva.":"Solo testo e metadati. Per la consegna nel Magazine serve la copertina."):
       ($("order-query").value.trim()?"Bozza con ricerca web.":"Bozza senza ricerca web.");
   }
@@ -434,7 +435,7 @@
       passed:"Testo revisionato",blocked:"Testo fermato"}[r.phase];
     if(!stage)return;
     const line=el("p","muted",[t.state==="uncertain"?"Verifica lo stato del lavoro":stage,
-      r.attempt>0?"Stesura "+fmt(r.attempt)+" di 3":null,r.words?fmt(r.words)+" parole":null].filter(Boolean).join(" · "));
+      r.attempt>0?"Stesura "+fmt(r.attempt)+" di "+fmt(r.max_writes===2?2:3):null,r.words?fmt(r.words)+" parole":null].filter(Boolean).join(" · "));
     item.append(line);
     if(r.scores&&typeof r.scores==="object"){
       const panel=el("details",""),title=el("summary","","Valutazione del testo · IA");
@@ -450,7 +451,14 @@
     if(r.phase==="blocked"){
       const reason={MW48_REVISIONS_EXHAUSTED:"Il testo non ha superato i controlli in tre stesure.",
         MW48_NO_LOCAL_EVIDENCE:"Mancano riscontri collegabili alle fonti.",
-        MW48_AUTHORIZATION_STOPPED:"Autorizzazione sospesa durante il lavoro."}[t.error_code]||"Verifica l’errore prima di assegnare un altro incarico.";
+        MW48_AUTHORIZATION_STOPPED:"Autorizzazione sospesa durante il lavoro.",
+        MW51_REVISIONS_EXHAUSTED:"Il testo non ha superato la revisione dopo due stesure.",
+        MW51_FORMAT_REVISIONS_EXHAUSTED:"Il formato non è risultato valido dopo due stesure.",
+        MW51_NO_EVIDENCE:"Mancano riscontri documentali utilizzabili.",
+        MW51_EVIDENCE_MISSING:"Mancano fonti per un punto essenziale del tema.",
+        MW51_AUTHORIZATION_STOPPED:"Autorizzazione sospesa durante il lavoro.",
+        MW51_REVIEW_CONTRACT_INVALID:"La revisione ha restituito un esito incoerente.",
+        OPENAI_MAX_COMPLETION_TOKENS_REACHED:"La risposta del modello ha raggiunto il limite di output."}[t.error_code]||"Verifica l’errore prima di assegnare un altro incarico.";
       item.append(el("p","error-text",reason+" Nessuna copertina avviata."));
       for(const msg of textArray(r.issues))item.append(el("p","review-note",msg));
     }
@@ -531,7 +539,8 @@
       if(orderAttempt?.signature!==signature)orderAttempt={signature,id:crypto.randomUUID()};
       d={action:"manual_create",request_id:orderAttempt.id,...fields,confirm:true};
       const v3=m&&orderData?.excellence_v3===true;
-      const search=v3?"Due ricerche web, fino a 3 chiamate strumento ciascuna. Fino a 3 stesure e 3 revisioni, incluse le correzioni automatiche":m?"Ricerca documentale fino a 3 chiamate":fields.query?"Ricerca web fino a 2 chiamate":"Senza ricerca web";
+      const v6=v3&&orderData?.editorial_workflow==="6.0.0";
+      const search=v6?"Ricerca web (fino a due passaggi, 3 chiamate strumento ciascuno), scrittura e revisione. Al massimo due stesure e due revisioni":v3?"Due ricerche web, fino a 3 chiamate strumento ciascuna. Fino a 3 stesure e 3 revisioni, incluse le correzioni automatiche":m?"Ricerca documentale fino a 3 chiamate":fields.query?"Ricerca web fino a 2 chiamate":"Senza ricerca web";
       text=friendlyAgent(agent)+" · "+(m?categoryLabel(fields.category):"Bozza privata")+"\n“"+fields.title+"”\n\n"+search+
         (v3?(fields.cover?". Una copertina e la sua revisione visiva solo dopo il superamento dei controlli.":". Solo testo e metadati."):(fields.cover?". Scrittura, preparazione editoriale, una copertina e revisione visiva.":". Una bozza di testo."))+
         (reuse?" Si riutilizza il task in coda con il suo brief originale.":"")+
